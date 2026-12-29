@@ -125,6 +125,72 @@ button{font-family:inherit;cursor:pointer;border:none;background:none}
 table.lb{width:100%;border-collapse:collapse;font-size:15px}
 table.lb td,table.lb th{padding:7px 4px;border-bottom:1px solid #e3f2cf}
 .toast{position:fixed;left:50%;top:13%;transform:translateX(-50%);background:rgba(51,81,26,.95);color:#fff;padding:10px 18px;border-radius:999px;font-weight:800;z-index:200;font-size:14px;max-width:90vw;text-align:center}
+
+/* 页面过渡 + 动画 */
+button{transition:transform .12s ease,box-shadow .12s ease,opacity .15s}
+button:active{transform:scale(.96)}
+.screen{will-change:transform,opacity}
+.screen.in-fwd{animation:scrFwd .34s cubic-bezier(.2,.9,.3,1)}
+.screen.in-back{animation:scrBack .34s cubic-bezier(.2,.9,.3,1)}
+.screen.in-fade{animation:scrFade .3s ease}
+@keyframes scrFwd{from{opacity:0;transform:translateX(46px)}to{opacity:1;transform:none}}
+@keyframes scrBack{from{opacity:0;transform:translateX(-46px)}to{opacity:1;transform:none}}
+@keyframes scrFade{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+.mask{animation:maskIn .22s ease}
+@keyframes maskIn{from{opacity:0}to{opacity:1}}
+.modal{animation:modalPop .38s cubic-bezier(.18,1.55,.36,1)}
+@keyframes modalPop{0%{opacity:0;transform:scale(.72) translateY(26px)}60%{opacity:1;transform:scale(1.04) translateY(-4px)}100%{transform:scale(1)}}
+.tile{transition:transform .12s ease,filter .2s}
+.tile.land{animation:tileLand .3s cubic-bezier(.2,1.4,.4,1) backwards}
+@keyframes tileLand{from{opacity:0;transform:translateY(-26px) scale(.8)}to{opacity:1;transform:none}}
+.slot{transition:transform .15s}
+.slot.arriving{opacity:0}
+.slot.clearing{animation:slotClear .3s ease forwards;z-index:5}
+@keyframes slotClear{35%{transform:scale(1.28) rotate(-4deg)}100%{transform:scale(0) rotate(10deg);opacity:0}}
+.flyTile{position:fixed;z-index:300;pointer-events:none;background:linear-gradient(180deg,#fffef6,#fdf6da);border:2.5px solid #4e7d2a;border-radius:10px;box-shadow:0 8px 14px rgba(60,100,30,.4);display:flex;align-items:center;justify-content:center}
+.flyTile svg{width:78%;height:auto;aspect-ratio:1;display:block}
+.particle{position:fixed;z-index:310;pointer-events:none;font-size:18px;line-height:1}
+.confetti{position:fixed;top:-14px;z-index:320;pointer-events:none;border-radius:2px}
+.bigStars{font-size:44px;letter-spacing:8px;color:#ffb300;text-shadow:0 3px 0 #e65100;line-height:1.15}
+.bigStars span{display:inline-block;opacity:.22;filter:grayscale(1)}
+.bigStars span.on{opacity:1;filter:none;animation:starPop .5s cubic-bezier(.18,1.8,.36,1) backwards}
+.bigStars span.on:nth-child(2){animation-delay:.22s}.bigStars span.on:nth-child(3){animation-delay:.44s}
+@keyframes starPop{0%{transform:scale(0) rotate(-50deg)}70%{transform:scale(1.45) rotate(12deg)}100%{transform:scale(1)}}
+.jumpSheep{width:96px;height:96px;margin:2px auto;animation:sheepJump .65s ease-in-out infinite alternate}
+.jumpSheep svg{width:100%;height:100%}
+@keyframes sheepJump{from{transform:translateY(0) scale(1,1)}55%{transform:translateY(-18px) scale(.96,1.05)}to{transform:translateY(2px) scale(1.05,.94)}}
+#bossBanner{position:absolute;left:0;right:0;top:34%;z-index:120;text-align:center;pointer-events:none;animation:bossIn 1.5s cubic-bezier(.18,1.3,.36,1) forwards}
+#bossBanner .inner{display:inline-block;background:linear-gradient(90deg,#ff6fae,#ff4d94);color:#fff;font-weight:900;font-size:26px;padding:12px 30px;border-radius:999px;border:3px solid #fff;box-shadow:0 8px 20px rgba(214,51,132,.5)}
+@keyframes bossIn{0%{opacity:0;transform:translateX(-110%) scale(.8)}35%{opacity:1;transform:translateX(0) scale(1.06)}55%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-16px)}}
+.toast{animation:toastIn .28s cubic-bezier(.18,1.5,.36,1)}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,-16px) scale(.85)}to{opacity:1;transform:translate(-50%,0)}}
+/* 主页新按钮 */
+#btnContinue{background:linear-gradient(180deg,#7ed957,#4caf2e)}
+#btnLevels{background:linear-gradient(180deg,#ffb84d,#ff8c1a)}
+#btnDaily{background:linear-gradient(180deg,#4fc3f7,#1e88e5)}
+#homeMid{gap:10px}
+#homeLogo{width:min(30vw,118px);height:min(30vw,118px)}
+#home h1{font-size:38px}
+.lvbtn{padding:13px;font-size:19px}
+/* 关卡选择地图 */
+#levelsTop{display:flex;align-items:center;gap:8px;padding:2px 0}
+#levelsTop .sp{flex:1}
+#levelMap{flex:1;position:relative;overflow-y:auto;overflow-x:hidden;min-height:0;padding:8px 0 14px;scrollbar-width:none}
+#levelMap::-webkit-scrollbar{display:none}
+#levelMap:before{content:"";position:absolute;left:50%;top:16px;bottom:16px;width:0;border-left:5px dashed rgba(93,163,58,.55);transform:translateX(-50%)}
+.lvNode{position:relative;display:flex;align-items:center;gap:10px;width:78%;margin:0 auto 7px;z-index:2}
+.lvNode.right{flex-direction:row-reverse;text-align:right}
+.lvNode .dot{flex:none;width:62px;height:62px;border-radius:50%;background:linear-gradient(180deg,#fffef6,#fdf6da);border:3.5px solid #4e7d2a;box-shadow:0 5px 0 #6aa843;display:flex;align-items:center;justify-content:center;position:relative;padding:5px}
+.lvNode .dot svg{width:100%;height:100%}
+.lvNode .num{position:absolute;right:-7px;top:-7px;background:#ff8c1a;color:#fff;font-weight:900;font-size:14px;min-width:25px;height:25px;border-radius:999px;border:2.5px solid #fff;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 5px rgba(0,0,0,.25)}
+.lvNode .meta{flex:1;background:rgba(255,255,255,.82);border:2.5px solid #a8d97c;border-radius:15px;padding:6px 12px;box-shadow:0 3px 0 rgba(93,163,58,.4)}
+.lvNode .meta b{font-size:16px;color:#33511a}
+.lvNode .meta small{display:block;color:#5b7d3a;font-weight:700;font-size:12px}
+.lvNode .lvStars{color:#ffb300;font-size:15px;letter-spacing:2px}
+.lvNode.locked{opacity:.55;filter:grayscale(.7)}
+.lvNode.locked .dot{background:#e3e6da}
+.lvNode.current .dot{animation:nodePulse 1s ease-in-out infinite alternate;border-color:#ff8c1a}
+@keyframes nodePulse{from{transform:scale(1)}to{transform:scale(1.13) translateY(-4px)}}
 </style>
 </head>
 <body>
@@ -159,8 +225,9 @@ table.lb td,table.lb th{padding:7px 4px;border-bottom:1px solid #e3f2cf}
       <div id="homeLogo"></div>
       <h1>羊了个羊</h1>
       <div id="whoLine"></div>
-      <button class="lvbtn" id="btnLv1">第一关 · 热身</button>
-      <button class="lvbtn" id="btnLv2">第二关 · 地狱</button>
+      <button class="lvbtn" id="btnContinue">继续游戏</button>
+      <button class="lvbtn" id="btnLevels">关卡选择 · 10关</button>
+      <button class="lvbtn" id="btnDaily">每日挑战</button>
       <button class="lvbtn" id="btnBoss"><span id="bossBtnFace"></span><span>大BOSS 🐑斯涵</span></button>
       <div id="homeRow">
         <button id="btnPen">羊圈</button>
@@ -171,6 +238,18 @@ table.lb td,table.lb th{padding:7px 4px;border-bottom:1px solid #e3f2cf}
     <button id="btnOut">退出登录</button>
   </div>
 
+
+  <div id="levels" class="screen hidden">
+    <div id="levelsTop">
+      <button class="sqbtn backHomeBtn" title="返回主页"></button>
+      <span class="sp"></span>
+      <span class="datePill">关卡选择</span>
+      <span class="sp"></span>
+      <span class="chip sheepChip"></span>
+      <button class="sqbtn musicBtn" title="音乐"></button>
+    </div>
+    <div id="levelMap"></div>
+  </div>
   <div id="game" class="screen hidden">
     <div id="gameTop">
       <button class="sqbtn" id="btnBack" title="返回主页"></button>
@@ -329,7 +408,7 @@ async function rpc(fn,args){
 }
 function applyAccount(d){
   nickname = d.nickname||nickname;
-  if(d.state) state = Object.assign({level:1,sheepCounts:{},caughtTotal:0,bossCleared:false,best:{}},d.state);
+  if(d.state) state = normalizeState(d.state);
   if(typeof d.streak==="number") streak=d.streak;
   if("last_checkin" in d) lastCheckin=d.last_checkin;
   $("whoLine").textContent = "你好，"+nickname;
@@ -443,37 +522,145 @@ function gainSheep(id,fromCheckin){
 let mode=1, tiles=[], tray=[], reserve=[], tools={}, revived=false;
 let bossHp=30, startAt=0, timerInt=null, history=[], playing=false, runnerTimer=null;
 function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
-function layoutPositions(m){
-  const pos=[];
-  const layer=(cols,rows,ox,oy,z,ystep)=>{
-    for(let r=0;r<rows;r++) for(let c=0;c<cols;c++)
-      pos.push({x:1.5+c*13.9+ox, y:oy+r*ystep, z});
-  };
-  if(m===1){ layer(6,4,7,6,0,16.5); layer(4,3,21,14.5,1,16.5); }              // 24+12=36
-  else if(m===2){ layer(7,7,0,1,0,11.5); layer(7,6,3.5,4,1,11.5); layer(6,5,10,7,2,11.5);
-    for(let i=0;i<14;i++) pos.push({x:1.5+(i%7)*13.9, y:77+Math.floor(i/7)*10.5, z:3}); } // 49+42+30+14=135
-  else { layer(7,6,0,2,0,13); layer(6,5,10,8.5,1,13); layer(6,3,10,22,2,13); } // 42+30+18=90 BOSS
-  return pos;
+/* ---------- 关卡体系（学羊了个羊：热身→叠层地狱→每日挑战） ---------- */
+const LEVELS=[
+  {n:1, name:"青青草原", count:36,  kinds:6,  par:120},
+  {n:2, name:"小羊快跑", count:60,  kinds:7,  par:200},
+  {n:3, name:"胡萝卜田", count:81,  kinds:8,  par:270},
+  {n:4, name:"铃铛山坡", count:99,  kinds:9,  par:330},
+  {n:5, name:"蘑菇森林", count:117, kinds:10, par:400},
+  {n:6, name:"地狱叠层", count:135, kinds:11, par:480},
+  {n:7, name:"星星牧场", count:144, kinds:12, par:520},
+  {n:8, name:"蜂蜜峡谷", count:153, kinds:12, par:560},
+  {n:9, name:"黑羊领地", count:162, kinds:13, par:600},
+  {n:10,name:"羊王之巅", count:180, kinds:14, par:700}
+];
+const DAILY={count:135,kinds:12,par:480};
+function normalizeState(raw){
+  const st=Object.assign({level:1,sheepCounts:{},caughtTotal:0,bossCleared:false,best:{},lastDailyReward:null},raw||{});
+  st.level=Math.max(1,Math.min(10,parseInt(st.level)||1));       // 已解锁到第几关
+  st.sheepCounts=st.sheepCounts||{}; st.best=st.best||{};
+  Object.keys(st.best).forEach(k=>{                              // 旧版 best 是秒数数字
+    const v=st.best[k];
+    if(typeof v==="number") st.best[k]={time:v,stars:1};
+    else if(!v||typeof v!=="object") delete st.best[k];
+  });
+  return st;
 }
-function makeTypes(count){
+function bestOf(n){ return state.best["lv"+n]||null; }
+function unlockedLevel(){ return Math.max(1,Math.min(10,state.level||1)); }
+function continueLevel(){
+  for(let n=1;n<=10;n++) if(n<=unlockedLevel()&&!bestOf(n)) return n;
+  return unlockedLevel();
+}
+function calcStars(levelNum,seconds,toolsUsed,revivedUsed){
+  const par=(LEVELS[levelNum-1]||DAILY).par;
+  let score=3;
+  if(seconds>par) score--;
+  if(seconds>par*1.9) score--;
+  if(toolsUsed>=2) score--;
+  if(revivedUsed) score--;
+  return Math.max(1,Math.min(3,score));
+}
+function hashSeed(str){
+  let h=2166136261;
+  for(let i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=Math.imul(h,16777619); }
+  return h>>>0;
+}
+function seededRng(seed){
+  let a=seed>>>0;
+  return function(){
+    a|=0; a=a+0x6D2B79F5|0;
+    let t=Math.imul(a^a>>>15,1|a);
+    t=t+Math.imul(t^t>>>7,61|t)^t;
+    return ((t^t>>>14)>>>0)/4294967296;
+  };
+}
+function shuffleWith(a,rng){
+  for(let i=a.length-1;i>0;i--){ const j=Math.floor(rng()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+function tileWidthFor(count){
+  if(count<=36) return 15.6;
+  if(count<=60) return 14.2;
+  if(count<=99) return 13.4;
+  if(count<=144) return 12.7;
+  return 11.9;
+}
+function layoutPositions(m){
+  if(m==="boss"){
+    const pos=[], w=13.2;
+    const layer=(cols,rows,ox,oy,z)=>{ for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)
+      pos.push({x:1.5+c*13.9+ox,y:oy+r*13,z,w}); };
+    layer(7,6,0,2,0); layer(6,5,10,8.5,1); layer(6,3,10,22,2);
+    return pos;
+  }
+  const count=(m==="daily"?DAILY.count:LEVELS[m-1].count);
+  const w=tileWidthFor(count);
+  const tileH=w*4/3*0.78;               // 牌高约占棋盘高百分比（棋盘约480px高估算）
+  const cols=w>=15?6:7;
+  const stepX=w*0.92;
+  const scatter=count>=99?Math.min(18,Math.floor(count*0.1/3)*3):0;
+  const main=count-scatter;
+  const layerCount=count<=36?2:count<=81?3:count<=135?4:5;
+  const weights=[1,.86,.72,.58,.45].slice(0,layerCount);
+  const wSum=weights.reduce((a,b)=>a+b,0);
+  let counts=weights.map(x=>Math.round(main*x/wSum));
+  counts[0]+=main-counts.reduce((a,b)=>a+b,0);
+  const pos=[];
+  counts.forEach((n,z)=>{
+    const rows=Math.max(1,Math.ceil(n/cols));
+    const gridW=(cols-1)*stepX+w;
+    const ox=Math.max(0,(100-gridW)/2)+(z%2?stepX*0.42:0);
+    const y0=2.5+z*2.4;
+    const maxY=(scatter?76:94)-tileH;
+    const yStep=rows>1?Math.min(tileH*1.55,Math.max(tileH*0.6,(maxY-y0)/(rows-1))):0;
+    for(let i=0;i<n;i++){
+      const r=Math.floor(i/cols), c=i%cols;
+      pos.push({x:Math.min(100-w,ox+c*stepX),y:y0+r*yStep,z,w});
+    }
+  });
+  for(let i=0;i<scatter;i++){
+    const perRow=7, r=Math.floor(i/perRow), c=i%perRow;
+    pos.push({x:2+c*(96-w)/6,y:(r===0?79:88.5),z:layerCount,w});
+  }
+  return pos.slice(0,count);
+}
+function makeTypes(count,kinds,rng){
+  rng=rng||Math.random;
+  kinds=Math.max(2,Math.min(TILE_ICONS.length,kinds||TILE_ICONS.length));
   const types=[];
-  for(let i=0;i<count/3;i++){ const t=i%TILE_ICONS.length; types.push(t,t,t); }
-  for(let k=0;k<30;k++){
-    shuffle(types);
+  for(let i=0;i<count/3;i++){ const t=i%kinds; types.push(t,t,t); }
+  for(let k=0;k<40;k++){
+    shuffleWith(types,rng);
     const head=types.slice(0,Math.min(21,count)), cnt={};
     head.forEach(t=>cnt[t]=(cnt[t]||0)+1);
     if(Object.values(cnt).some(v=>v>=2)) break;
   }
   return types;
 }
+const SCREEN_ORDER={auth:0,home:1,levels:2,game:3};
+let curScreen="auth";
 function showScreen(name){
-  ["auth","home","game"].forEach(n=>$(n).classList.toggle("hidden",n!==name));
+  const dir=(SCREEN_ORDER[name]||0)>(SCREEN_ORDER[curScreen]||0)?"in-fwd":
+            (SCREEN_ORDER[name]||0)<(SCREEN_ORDER[curScreen]||0)?"in-back":"in-fade";
+  ["auth","home","levels","game"].forEach(n=>{
+    const el=$(n), show=n===name;
+    el.classList.toggle("hidden",!show);
+    el.classList.remove("in-fwd","in-back","in-fade");
+    if(show&&name!==curScreen){ void el.offsetWidth; el.classList.add(dir); }
+  });
+  curScreen=name;
 }
+let animating=false;
 function startGame(m){
-  mode=m; tray=[]; reserve=[]; history=[]; revived=false; playing=true;
+  mode=m; tray=[]; reserve=[]; history=[]; revived=false; playing=true; animating=false;
   tools={remove:1,undo:1,shuffle:1}; bossHp=30;
-  const pos=layoutPositions(m), types=makeTypes(pos.length);
-  tiles=pos.map((p,i)=>({id:i,type:types[i],x:p.x,y:p.y,z:p.z,gone:false}));
+  const pos=layoutPositions(m);
+  const kinds=m==="boss"?11:(m==="daily"?DAILY.kinds:LEVELS[m-1].kinds);
+  const rng=m==="daily"?seededRng(hashSeed("daily-"+shanghaiToday())):Math.random;
+  const types=makeTypes(pos.length,kinds,rng);
+  tiles=pos.map((p,i)=>({id:i,type:types[i],x:p.x,y:p.y,z:p.z,w:p.w,gone:false}));
   startAt=Date.now();
   clearInterval(timerInt); timerInt=setInterval(updateHud,500);
   clearInterval(runnerTimer);
@@ -481,19 +668,49 @@ function startGame(m){
   $("bossHp").style.display = m==="boss"?"flex":"none";
   showScreen("game");
   if(musicOn) startMusic();
-  render();
+  render(true);
+  if(m==="boss") bossBanner();
+  if(m==="daily") toast("每日挑战 · " + shanghaiToday() + "，通关领一只羊");
+}
+function bossBanner(){
+  const d=document.createElement("div");
+  d.id="bossBanner"; d.innerHTML='<div class="inner">大BOSS 🐑斯涵 来袭！</div>';
+  $("boardWrap").appendChild(d);
+  setTimeout(()=>d.remove(),1600);
 }
 function goHome(){
-  playing=false; clearInterval(timerInt); clearInterval(runnerTimer);
+  playing=false; animating=false; clearInterval(timerInt); clearInterval(runnerTimer);
   const r=$("runner"); if(r) r.remove();
   saveSoon(); updateHome(); showScreen("home");
 }
-$("btnBack").innerHTML='<svg viewBox="0 0 24 24"><path d="M15 4 L7 12 L15 20" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-$("btnBack").onclick=goHome;
+function openLevels(){
+  renderLevels(); showScreen("levels");
+  const cur=$("levelMap").querySelector(".lvNode.current");
+  if(cur) setTimeout(()=>cur.scrollIntoView({block:"center",behavior:"smooth"}),60);
+}
+function renderLevels(){
+  const un=unlockedLevel(), cont=continueLevel();
+  const map=$("levelMap"); map.innerHTML="";
+  [...LEVELS].reverse().forEach(L=>{
+    const best=bestOf(L.n), locked=L.n>un;
+    const row=document.createElement("div");
+    row.className="lvNode"+(L.n%2?"":" right")+(locked?" locked":"")+(L.n===cont&&!best?" current":"");
+    const stars=best?"★".repeat(best.stars||1)+"☆".repeat(3-(best.stars||1)):"☆☆☆";
+    row.innerHTML='<button class="dot" '+(locked?"disabled":"")+'>'+
+      (locked?'<svg viewBox="0 0 100 100"><rect x="22" y="44" width="56" height="44" rx="10" fill="#90a4ae" stroke="#455a64" stroke-width="6"/><path d="M34 44 v-10 a16 16 0 0 1 32 0 v10" fill="none" stroke="#455a64" stroke-width="9"/><circle cx="50" cy="64" r="8" fill="#37474f"/></svg>':sheepSVG(L.n===10?"crown":L.n%3===0?"bow":""))+
+      '<span class="num">'+L.n+'</span></button>'+
+      '<div class="meta"><b>第'+L.n+'关 · '+L.name+'</b>'+
+      '<small>'+L.count+'张牌 · '+L.kinds+'种牌面'+(best&&best.time?" · 最佳 "+best.time+"秒":"")+'</small>'+
+      '<span class="lvStars">'+stars+'</span></div>';
+    if(!locked) row.querySelector(".dot").onclick=()=>startGame(L.n);
+    if(!locked) row.querySelector(".meta").onclick=()=>startGame(L.n);
+    map.appendChild(row);
+  });
+}
 function updateHome(){
-  const lv2=$("btnLv2"), unlocked=(state.level||1)>=2;
-  lv2.disabled=!unlocked;
-  lv2.textContent=unlocked?"第二关 · 地狱":"第二关 · 先过第一关";
+  const cont=continueLevel(), L=LEVELS[cont-1];
+  $("btnContinue").textContent="继续游戏 · 第"+cont+"关 "+L.name;
+  $("btnDaily").textContent=state.lastDailyReward===shanghaiToday()?"每日挑战 · 今日奖励已领":"每日挑战 · 通关领羊";
   $("btnCheckin").textContent=checkedToday()?"签到 ✓":"签到领羊";
 }
 function isCovered(t){
@@ -501,7 +718,7 @@ function isCovered(t){
 }
 function remaining(){ return tiles.filter(t=>!t.gone).length; }
 function updateHud(){
-  $("hudLeft").textContent=(mode==="boss"?"BOSS战":("第"+mode+"关"))+" · 剩 "+remaining()+" 张";
+  $("hudLeft").textContent=(mode==="boss"?"BOSS战":mode==="daily"?"每日挑战":("第"+mode+"关 "+LEVELS[mode-1].name))+" · 剩 "+remaining()+" 张";
   const s=Math.floor((Date.now()-startAt)/1000);
   $("hudTime").textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
   if(mode==="boss"){
@@ -514,20 +731,22 @@ const TOOL_ICONS={
   undo:'<svg viewBox="0 0 100 100"><path d="M38 22 L16 44 l22 22 V52 q34-4 34 24 l14 0 q0-42-48-40z" fill="#ffd54f" stroke="#0b3d66" stroke-width="6" stroke-linejoin="round"/></svg>',
   shuffle:'<svg viewBox="0 0 100 100"><path d="M14 30 h22 q22 0 32 20 l4 8 M14 72 h22 q10 0 18-6 M72 22 l16 12-16 12 M72 56 l16 12-16 12" fill="none" stroke="#ffd54f" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 };
-function render(){
+function render(landIn,arrivingIdx){
   const board=$("board"); board.innerHTML=""; board.dataset.mode=mode;
-  tiles.filter(t=>!t.gone).sort((a,b)=>a.z-b.z).forEach(t=>{
+  tiles.filter(t=>!t.gone).sort((a,b)=>a.z-b.z).forEach((t,idx)=>{
     const b=document.createElement("button");
-    b.className="tile"+(isCovered(t)?" covered":"");
+    b.className="tile"+(isCovered(t)?" covered":"")+(landIn?" land":"");
+    if(landIn) b.style.animationDelay=Math.min(0.45,idx*0.012)+"s";
     b.style.left=t.x+"%"; b.style.top=t.y+"%"; b.style.zIndex=t.z*10+1;
+    b.style.width=(t.w||15.6)+"%";
     b.innerHTML=TILE_ICONS[t.type]();
-    b.onclick=()=>clickTile(t);
+    b.onclick=()=>clickTile(t,b);
     board.appendChild(b);
   });
   const trayEl=$("tray"); trayEl.innerHTML="";
   for(let i=0;i<7;i++){
     const d=document.createElement("div"), t=tray[i];
-    d.className="slot"+(t?" full":"");
+    d.className="slot"+(t?" full":"")+(i===arrivingIdx?" arriving":"");
     if(t) d.innerHTML=TILE_ICONS[t.type]();
     trayEl.appendChild(d);
   }
@@ -535,8 +754,8 @@ function render(){
   reserve.forEach((t,i)=>{
     const b=document.createElement("button");
     b.className="rtile"; b.innerHTML=TILE_ICONS[t.type]();
-    b.onclick=()=>{ if(tray.length>=7){toast("卡槽满了");return;}
-      snapshot(); reserve.splice(i,1); pushTray(t); afterMove(); };
+    b.onclick=()=>{ if(animating) return; if(tray.length>=7){toast("卡槽满了");return;}
+      snapshot(); reserve.splice(i,1); flyToTray(t,b); };
     res.appendChild(b);
   });
   $("toolRemove").disabled=!tools.remove||tray.length===0;
@@ -554,43 +773,141 @@ function snapshot(){
 }
 function pushTray(t){
   const idx=tray.map(x=>x.type).lastIndexOf(t.type);
-  if(idx>=0) tray.splice(idx+1,0,t); else tray.push(t);
+  if(idx>=0){ tray.splice(idx+1,0,t); return idx+1; }
+  tray.push(t); return tray.length-1;
 }
-function clickTile(t){
-  if(!playing||t.gone) return;
+function toolsUsed(){ return (tools.remove?0:1)+(tools.undo?0:1)+(tools.shuffle?0:1); }
+function burst(x,y){
+  const icons=["⭐","✨","💛","🌸"];
+  for(let i=0;i<12;i++){
+    const sp=document.createElement("span");
+    sp.className="particle"; sp.textContent=icons[i%icons.length];
+    sp.style.left=x+"px"; sp.style.top=y+"px";
+    document.body.appendChild(sp);
+    const ang=Math.random()*Math.PI*2, dist=42+Math.random()*58;
+    sp.animate([
+      {transform:"translate(-50%,-50%) scale(.6)",opacity:1},
+      {transform:"translate("+(Math.cos(ang)*dist-9)+"px,"+(Math.sin(ang)*dist-26)+"px) scale(1.25) rotate("+(Math.random()*160-80)+"deg)",opacity:0}
+    ],{duration:560+Math.random()*240,easing:"cubic-bezier(.2,.8,.3,1)"}).onfinish=()=>sp.remove();
+  }
+}
+function confetti(){
+  const colors=["#ff6fae","#ffd54f","#7ed957","#35a7ff","#ff8c1a","#ab47bc"];
+  for(let i=0;i<46;i++){
+    const d=document.createElement("div");
+    d.className="confetti";
+    d.style.left=Math.random()*100+"vw";
+    d.style.width=(6+Math.random()*7)+"px"; d.style.height=(9+Math.random()*9)+"px";
+    d.style.background=colors[i%colors.length];
+    document.body.appendChild(d);
+    d.animate([
+      {transform:"translateY(0) rotate(0)",opacity:1},
+      {transform:"translateY(105dvh) rotate("+(540+Math.random()*540)+"deg)",opacity:.9}
+    ],{duration:1900+Math.random()*1500,delay:Math.random()*450,easing:"cubic-bezier(.2,.7,.4,1)"}).onfinish=()=>d.remove();
+  }
+}
+function flyToTray(t,fromEl){
+  animating=true;
+  const from=fromEl?fromEl.getBoundingClientRect():null;
+  const idx=pushTray(t);
+  render(false,idx);
+  const slotEl=$("tray").children[idx];
+  const to=slotEl?slotEl.getBoundingClientRect():null;
+  if(!from||!to||!from.width){ animating=false; render(); afterMove(); return; }
+  const clone=document.createElement("div");
+  clone.className="flyTile"; clone.innerHTML=TILE_ICONS[t.type]();
+  clone.style.left=from.left+"px"; clone.style.top=from.top+"px";
+  clone.style.width=from.width+"px"; clone.style.height=from.height+"px";
+  document.body.appendChild(clone);
+  const dx=to.left+to.width/2-(from.left+from.width/2);
+  const dy=to.top+to.height/2-(from.top+from.height/2);
+  const anim=clone.animate([
+    {transform:"translate(0,0) scale(1) rotate(0deg)"},
+    {transform:"translate("+(dx*0.55)+"px,"+(dy*0.55-34)+"px) scale(1.08) rotate(-4deg)",offset:.55},
+    {transform:"translate("+dx+"px,"+dy+"px) scale("+(to.width/from.width)+") rotate(0deg)"}
+  ],{duration:330,easing:"cubic-bezier(.25,.9,.3,1)"});
+  anim.onfinish=()=>{ clone.remove(); animating=false; render(); afterMove(); };
+}
+function clickTile(t,el){
+  if(!playing||animating||t.gone) return;
   if(isCovered(t)){ toast("这张被压住了，先点上面的"); return; }
   if(tray.length>=7){ lose(); return; }
-  snapshot(); t.gone=true; pushTray(t); sfx("tap"); afterMove();
+  snapshot(); t.gone=true; sfx("tap");
+  flyToTray(t,el);
 }
 function afterMove(){
-  let cleared=false;
+  let clearAt=-1;
   for(let i=0;i+2<tray.length;i++){
-    if(tray[i].type===tray[i+1].type&&tray[i].type===tray[i+2].type){
-      tray.splice(i,3); cleared=true; break;
-    }
+    if(tray[i].type===tray[i+1].type&&tray[i].type===tray[i+2].type){ clearAt=i; break; }
   }
-  if(cleared){
-    sfx("clear");
-    if(mode==="boss"){ bossHp=Math.max(0,bossHp-1); if(bossHp===0){ render(); winBoss(); return; } }
-    if(Math.random()<0.35) spawnRunner();
+  if(clearAt>=0){
+    animating=true;
+    const slots=$("tray").children;
+    let cx=innerWidth/2, cy=innerHeight*0.78;
+    [0,1,2].forEach(k=>{
+      const el=slots[clearAt+k];
+      if(el){ el.classList.add("clearing");
+        if(k===1){ const r=el.getBoundingClientRect(); cx=r.left+r.width/2; cy=r.top+r.height/2; } }
+    });
+    burst(cx,cy); sfx("clear");
+    setTimeout(()=>{
+      tray.splice(clearAt,3); animating=false;
+      if(mode==="boss"){ bossHp=Math.max(0,bossHp-1);
+        if(bossHp===0){ render(); winBoss(); return; } }
+      if(Math.random()<0.35) spawnRunner();
+      render();
+      if(remaining()===0&&tray.length===0&&reserve.length===0){ win(); return; }
+      if(tray.length>=7) lose();
+    },310);
+    return;
   }
   render();
   if(remaining()===0&&tray.length===0&&reserve.length===0){ win(); return; }
   if(tray.length>=7) lose();
 }
 function elapsed(){ return Math.floor((Date.now()-startAt)/1000); }
+function starsHtml(n){
+  return '<div class="bigStars">'+[1,2,3].map(i=>'<span class="'+(i<=n?"on":"")+'">★</span>').join("")+"</div>";
+}
 function win(){
-  playing=false; clearInterval(timerInt); sfx("win");
-  const key="lv"+mode, t=elapsed();
-  if(!state.best[key]||t<state.best[key]) state.best[key]=t;
-  if(mode===1&&(state.level||1)<2) state.level=2;
+  playing=false; clearInterval(timerInt); clearInterval(runnerTimer); sfx("win"); confetti();
+  const t=elapsed();
+  if(mode==="daily"){
+    const today=shanghaiToday();
+    let rewardHtml="";
+    if(state.lastDailyReward!==today){
+      state.lastDailyReward=today;
+      let r=Math.random()*100, id="xiaobai";
+      for(const [k,w] of CATCH_POOL){ if((r-=w)<=0){ id=k; break; } }
+      state.sheepCounts[id]=(state.sheepCounts[id]||0)+1;
+      state.caughtTotal=(state.caughtTotal||0)+1;
+      rewardHtml=sheepCardHtml(id)+"<p>每日挑战奖励已进羊圈！</p>";
+    }else rewardHtml="<p>今天的每日奖励已经领过啦，明天再来！</p>";
+    updateSheepChip(); saveSoon();
+    showModal('<div class="jumpSheep">'+sheepSVG("bow")+"</div><h2>每日挑战通关！</h2>"+
+      starsHtml(calcStars(6,t,toolsUsed(),revived))+
+      "<p>用时 "+t+" 秒</p>"+rewardHtml+
+      '<button class="close" onclick="closeModal();startGame(\'daily\')">再来一局</button> '+
+      '<button class="close gray" onclick="closeModal();goHome()">回主页</button>');
+    return;
+  }
+  const stars=calcStars(mode,t,toolsUsed(),revived);
+  const prev=bestOf(mode);
+  state.best["lv"+mode]={stars:Math.max(stars,prev?prev.stars||0:0),
+                          time:prev&&prev.time?Math.min(prev.time,t):t};
+  const newly=mode<10&&(state.level||1)<mode+1;
+  if(mode<10) state.level=Math.max(state.level||1,mode+1);
   saveSoon();
-  showModal("<h2>通关啦！</h2><p>用时 "+t+" 秒"+(mode===1?"<br>第二关地狱难度已解锁！":"<br>你就是羊圈之王！")+
-    '</p><button class="close" onclick="closeModal();startGame('+(mode===1?2:2)+')">下一局</button> '+
+  showModal('<div class="jumpSheep">'+sheepSVG("bow")+"</div><h2>第"+mode+"关通关啦！</h2>"+
+    starsHtml(stars)+
+    "<p>用时 "+t+" 秒 · 用了 "+toolsUsed()+" 个道具"+
+    (newly?"<br>第"+(mode+1)+"关已解锁！":mode===10?"<br>你就是羊王！":"")+"</p>"+
+    (mode<10?'<button class="close" onclick="closeModal();startGame('+(mode+1)+')">下一关</button> ':"")+
+    '<button class="close gray" onclick="closeModal();startGame('+mode+')">再来一局</button> '+
     '<button class="close gray" onclick="closeModal();goHome()">回主页</button>');
 }
 function winBoss(){
-  playing=false; clearInterval(timerInt); sfx("win");
+  playing=false; clearInterval(timerInt); clearInterval(runnerTimer); sfx("win"); confetti();
   const first=!state.bossCleared;
   state.bossCleared=true;
   state.sheepCounts.sihan=(state.sheepCounts.sihan||0)+1;
@@ -600,7 +917,7 @@ function winBoss(){
     '</p><button class="close" onclick="closeModal();goHome()">收下回主页</button>');
 }
 function lose(){
-  if(!playing) return;
+  if(!playing||animating) return;
   sfx("lose");
   if(!revived){
     showModal("<h2>卡槽满了</h2><p>斯涵在旁边偷笑……要复活吗？<br>复活会清掉卡槽里3张牌。</p>"+
@@ -636,8 +953,14 @@ $("toolShuffle").onclick=()=>{
   alive.forEach((t,i)=>t.type=types[i]);
   render(); toast("洗好啦");
 };
-$("btnLv1").onclick=()=>startGame(1);
-$("btnLv2").onclick=()=>startGame(2);
+$("btnContinue").onclick=()=>startGame(continueLevel());
+$("btnLevels").onclick=openLevels;
+$("btnDaily").onclick=()=>startGame("daily");
+$("btnBack").innerHTML='<svg viewBox="0 0 24 24"><path d="M15 4 L7 12 L15 20" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+$("btnBack").onclick=goHome;
+document.querySelectorAll(".backHomeBtn").forEach(b=>{
+  b.innerHTML=$("btnBack").innerHTML; b.onclick=goHome;
+});
 $("btnBoss").onclick=()=>{
   showModal(sheepCardHtml("sihan")+
     "<p><b>大BOSS来袭</b><br>90张牌 · 30点血<br>每消除一组扣1点血<br>打赢就能把 🐑斯涵 抓进羊圈！</p>"+
