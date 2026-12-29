@@ -1,698 +1,619 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="light dark" />
-<link rel="icon" href="data:," />
-<title>羊了个羊</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>羊了个羊 · 刘思涛</title>
 <style>
-  :root{
-    --grass1:#8fd45e; --grass2:#57a83c; --grass3:#3d8a2c;
-    --panel:#fff8e6; --ink:#3a2c18; --ink-soft:#7a6748;
-    --tile:#fffdf4; --tile-edge:#d9c9a3; --tile-shadow:#b8a276;
-    --wood:#a9713d; --wood-dark:#7d4f24; --slot-bg:#8a5a2b;
-    --accent:#f59e0b; --accent-dark:#d97706;
-    --btn:#ffffff; --btn-ink:#4a3a20;
-  }
-  @media (prefers-color-scheme: dark){
-    :root{
-      --grass1:#3f7d33; --grass2:#2c5f24; --grass3:#1e4717;
-      --panel:#2b2417; --ink:#f3e9d2; --ink-soft:#c4b28c;
-      --tile:#fff6dd; --tile-edge:#cbb887; --tile-shadow:#8a7648;
-      --btn:#3a2f1c; --btn-ink:#f3e9d2;
-    }
-  }
-  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
-  html,body{margin:0;padding:0;}
-  body{
-    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
-    color:var(--ink);
-    min-height:100dvh;
-    background:
-      radial-gradient(ellipse 90% 34% at 50% 108%, var(--grass3) 0 55%, transparent 56%),
-      radial-gradient(ellipse 70% 26% at 12% 104%, var(--grass2) 0 55%, transparent 56%),
-      radial-gradient(ellipse 70% 26% at 90% 104%, var(--grass2) 0 55%, transparent 56%),
-      linear-gradient(180deg, var(--grass1), var(--grass2) 70%, var(--grass3));
-    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
-    user-select:none; -webkit-user-select:none;
-    overflow-x:hidden;
-  }
-  .wrap{max-width:560px;margin:0 auto;padding:10px 12px 18px;display:flex;flex-direction:column;align-items:center;gap:8px;}
-
-  /* ---------- top bar ---------- */
-  .topbar{width:100%;display:flex;align-items:center;gap:6px;}
-  .sheep{font-size:30px;line-height:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25));animation:bob 2.4s ease-in-out infinite;flex:none;}
-  @keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-3px) rotate(2deg)}}
-  .levels{display:flex;background:rgba(0,0,0,.22);border-radius:999px;padding:3px;gap:2px;}
-  .levels button{
-    border:0;cursor:pointer;border-radius:999px;padding:7px 11px;min-height:36px;white-space:nowrap;
-    font-family:"ZCOOL KuaiLe","PingFang SC",sans-serif;font-size:15px;letter-spacing:1px;
-    background:transparent;color:#fff;opacity:.75;transition:all .15s;
-  }
-  .levels button.on{background:var(--panel);color:var(--ink);opacity:1;box-shadow:0 2px 6px rgba(0,0,0,.25);}
-  .stats{margin-left:auto;display:flex;gap:6px;}
-  .stat{
-    background:rgba(0,0,0,.22);color:#fff;border-radius:12px;padding:4px 7px;text-align:center;min-width:50px;white-space:nowrap;
-  }
-  .stat b{display:block;font-size:17px;line-height:1.15;font-variant-numeric:tabular-nums;}
-  .stat span{font-size:11px;opacity:.85;}
-  .icon-btn{
-    border:0;cursor:pointer;width:38px;height:38px;border-radius:12px;flex:none;
-    background:rgba(0,0,0,.22);color:#fff;font-size:18px;display:grid;place-items:center;
-  }
-
-  .tip{color:#fff;font-size:13px;text-shadow:0 1px 3px rgba(0,0,0,.35);margin:0;text-align:center;}
-  .tip b{color:#ffe9a8;}
-
-  /* ---------- board ---------- */
-  .board{
-    --rows:18;
-    position:relative;
-    width:min(96vw, 480px, calc(58dvh * 14 / var(--rows)));
-    aspect-ratio:14 / var(--rows);
-    container-type:inline-size;
-    margin-top:2px;
-  }
-  .tile{
-    position:absolute;
-    width:calc(200% / 14);
-    border-radius:14%;
-    background:linear-gradient(180deg,#ffffff,var(--tile) 55%,#f3e8c8);
-    border:1.5px solid var(--tile-edge);
-    box-shadow:0 .55cqw 0 var(--tile-shadow), 0 1.2cqw 1.6cqw rgba(30,60,10,.35);
-    display:grid;place-items:center;
-    font-size:8.6cqw;line-height:1;
-    cursor:pointer;
-    transition:filter .15s, transform .12s;
-    padding:0;
-    font-family:inherit;
-  }
-  .tile .face{pointer-events:none;transform:translateY(-2%);}
-  .tile.covered{filter:brightness(.62) saturate(.55);cursor:default;}
-  .tile.free:hover{transform:translateY(-3%);}
-  .tile.free:active{transform:translateY(1%) scale(.96);}
-  .tile.hint{animation:hintPulse .45s ease-in-out 3;}
-  @keyframes hintPulse{0%,100%{box-shadow:0 .55cqw 0 var(--tile-shadow),0 0 0 0 rgba(245,158,11,0)}50%{box-shadow:0 .55cqw 0 var(--tile-shadow),0 0 0 1.6cqw rgba(245,158,11,.85)}}
-
-  /* ---------- holding ---------- */
-  .holding{
-    display:none;align-items:center;gap:8px;
-    background:rgba(0,0,0,.22);border-radius:14px;padding:6px 12px 6px 14px;color:#fff;font-size:13px;
-  }
-  .holding.show{display:flex;}
-  .holding .hslots{display:flex;gap:6px;}
-  .htile{
-    width:44px;height:44px;border-radius:10px;border:1.5px solid var(--tile-edge);cursor:pointer;
-    background:linear-gradient(180deg,#fff,var(--tile) 55%,#f3e8c8);
-    box-shadow:0 3px 0 var(--tile-shadow);
-    font-size:26px;display:grid;place-items:center;padding:0;
-  }
-  .htile:active{transform:scale(.94);}
-
-  /* ---------- slot bar ---------- */
-  .slotbar{
-    width:min(96vw,452px);
-    background:linear-gradient(180deg,var(--wood),var(--wood-dark));
-    border-radius:16px;padding:8px;
-    box-shadow:0 4px 0 rgba(0,0,0,.25), inset 0 2px 0 rgba(255,255,255,.25);
-    display:grid;grid-template-columns:repeat(7,1fr);gap:6px;
-  }
-  .slot{
-    aspect-ratio:1/1.08;border-radius:10px;
-    background:rgba(0,0,0,.28);
-    box-shadow:inset 0 3px 6px rgba(0,0,0,.45);
-    display:grid;place-items:center;position:relative;
-  }
-  .slot .stile{
-    width:92%;height:92%;border-radius:10px;
-    background:linear-gradient(180deg,#fff,var(--tile) 55%,#f3e8c8);
-    border:1.5px solid var(--tile-edge);
-    box-shadow:0 3px 0 var(--tile-shadow);
-    display:grid;place-items:center;
-    font-size:clamp(22px,7.4vw,34px);line-height:1;
-  }
-  .slot .stile.pop{animation:pop .3s ease-in forwards;}
-  @keyframes pop{40%{transform:scale(1.25) rotate(-4deg)}100%{transform:scale(0) rotate(10deg);opacity:0}}
-  .slot.danger{animation:dangerShake .4s ease-in-out infinite;}
-  @keyframes dangerShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-1.5px)}75%{transform:translateX(1.5px)}}
-
-  /* ---------- tools ---------- */
-  .tools{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;}
-  .tool{
-    position:relative;border:0;cursor:pointer;min-height:48px;
-    background:var(--btn);color:var(--btn-ink);
-    border-radius:14px;padding:8px 16px 7px;
-    font-family:"ZCOOL KuaiLe","PingFang SC",sans-serif;font-size:17px;letter-spacing:1px;
-    box-shadow:0 4px 0 rgba(0,0,0,.28);
-    display:flex;flex-direction:column;align-items:center;gap:0;line-height:1.15;
-    transition:transform .1s, opacity .15s;
-  }
-  .tool small{font-size:11px;font-family:"PingFang SC",sans-serif;color:var(--ink-soft);letter-spacing:0;}
-  .tool:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.28);}
-  .tool:disabled{opacity:.45;cursor:default;transform:none;}
-  .tool .badge{
-    position:absolute;top:3px;right:3px;min-width:19px;height:19px;padding:0 4px;
-    background:var(--accent);color:#fff;border-radius:999px;font-size:13px;
-    display:grid;place-items:center;border:2px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.3);
-    font-family:"PingFang SC",sans-serif;font-weight:700;
-  }
-  .tool.restart{background:var(--accent);color:#fff;box-shadow:0 4px 0 var(--accent-dark);}
-  .tool.restart small{color:#ffe9c4;}
-
-  .wins{color:#fff;font-size:13px;text-shadow:0 1px 3px rgba(0,0,0,.35);margin:0;}
-
-  /* ---------- flying tile ---------- */
-  .fly{
-    position:fixed;z-index:60;pointer-events:none;border-radius:12%;
-    background:linear-gradient(180deg,#fff,var(--tile) 55%,#f3e8c8);
-    border:1.5px solid var(--tile-edge);
-    box-shadow:0 4px 0 var(--tile-shadow),0 8px 16px rgba(0,0,0,.3);
-    display:grid;place-items:center;line-height:1;
-    transition:transform .24s cubic-bezier(.3,.7,.4,1), opacity .24s;
-  }
-
-  /* ---------- overlay ---------- */
-  .overlay{
-    position:fixed;inset:0;z-index:80;display:none;place-items:center;
-    background:rgba(20,40,10,.55);backdrop-filter:blur(3px);padding:20px;
-  }
-  .overlay.show{display:grid;}
-  .card{
-    background:var(--panel);border-radius:24px;padding:28px 26px 24px;text-align:center;
-    max-width:340px;width:100%;box-shadow:0 18px 44px rgba(0,0,0,.4);
-    animation:cardIn .35s cubic-bezier(.2,1.4,.4,1);
-  }
-  @keyframes cardIn{from{transform:scale(.7) translateY(30px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
-  .card .big{font-size:72px;line-height:1.1;}
-  .card h2{font-family:"ZCOOL KuaiLe","PingFang SC",sans-serif;font-size:34px;margin:6px 0 4px;letter-spacing:2px;}
-  .card p{margin:0 0 18px;color:var(--ink-soft);font-size:15px;line-height:1.6;}
-  .card .btns{display:flex;flex-direction:column;gap:10px;}
-  .big-btn{
-    border:0;cursor:pointer;min-height:52px;border-radius:16px;
-    font-family:"ZCOOL KuaiLe","PingFang SC",sans-serif;font-size:20px;letter-spacing:2px;
-    background:var(--accent);color:#fff;box-shadow:0 5px 0 var(--accent-dark);
-    transition:transform .1s;
-  }
-  .big-btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--accent-dark);}
-  .ghost-btn{
-    border:2px solid var(--tile-edge);cursor:pointer;min-height:48px;border-radius:16px;
-    font-family:"ZCOOL KuaiLe","PingFang SC",sans-serif;font-size:17px;letter-spacing:2px;
-    background:transparent;color:var(--ink);
-  }
-  @media (prefers-reduced-motion: reduce){
-    .sheep,.slot.danger{animation:none;}
-    .fly{transition:none;}
-  }
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%}
+body{font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:linear-gradient(180deg,#b8e986 0%,#8fd45e 45%,#6fbf45 100%);color:#3d5a1e;overflow:hidden}
+#app{max-width:480px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;padding:4px 8px calc(6px + env(safe-area-inset-bottom));position:relative}
+#copyright{text-align:center;font-size:10px;color:#4a7028;opacity:.85;padding:2px 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+button{font-family:inherit;cursor:pointer;border:none}
+.hidden{display:none!important}
+/* 登录 */
+#auth{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:0 18px}
+#auth .logo{font-size:64px;line-height:1;filter:drop-shadow(0 4px 0 rgba(0,0,0,.12))}
+#auth h1{margin:0;font-size:34px;color:#fff;text-shadow:0 3px 0 #5da33a,0 5px 10px rgba(0,0,0,.2);letter-spacing:2px}
+#auth .sub{color:#f4ffe8;font-size:13px;margin-top:-6px}
+.card{background:#fffdf4;border:3px solid #7cc24f;border-radius:18px;box-shadow:0 6px 0 rgba(93,163,58,.55);padding:16px;width:100%;max-width:340px}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tabs button{flex:1;padding:9px;border-radius:12px;background:#e8f5d8;color:#5da33a;font-size:16px;font-weight:700}
+.tabs button.on{background:#5da33a;color:#fff}
+.card input{width:100%;padding:12px;margin-bottom:10px;border:2px solid #cdebb4;border-radius:12px;font-size:16px;background:#fff;outline:none}
+.card input:focus{border-color:#7cc24f}
+.bigbtn{width:100%;padding:13px;border-radius:14px;background:linear-gradient(180deg,#ffb84d,#ff8c1a);color:#fff;font-size:18px;font-weight:800;box-shadow:0 4px 0 #d96f00}
+.bigbtn:active{transform:translateY(2px);box-shadow:0 2px 0 #d96f00}
+.bigbtn:disabled{opacity:.55}
+.err{color:#d93a2b;font-size:13px;min-height:18px;text-align:center}
+#cfgWarn{background:#fff3cd;border:2px solid #ffcf5c;color:#8a6d00;border-radius:12px;padding:10px 12px;font-size:13px;max-width:340px;text-align:center}
+/* 游戏头 */
+#game{flex:1;display:flex;flex-direction:column;min-height:0}
+#topbar{display:flex;align-items:center;gap:6px;padding:2px 0}
+#topbar .who{flex:1;min-width:0;font-weight:800;color:#fff;text-shadow:0 2px 0 rgba(93,163,58,.8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+.chip{background:rgba(255,255,255,.92);border:2px solid #7cc24f;color:#4a7a26;border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700}
+.iconbtn{background:rgba(255,255,255,.92);border:2px solid #7cc24f;border-radius:999px;width:34px;height:34px;font-size:16px;padding:0}
+#levels{display:flex;gap:6px;margin:4px 0}
+#levels button{flex:1;padding:7px 2px;border-radius:12px;background:#fffdf4;border:2px solid #7cc24f;color:#4a7a26;font-weight:800;font-size:14px}
+#levels button.on{background:#5da33a;color:#fff}
+#levels button:disabled{opacity:.45}
+#bossBanner{margin:2px 0 4px;padding:8px 10px;border-radius:14px;background:linear-gradient(90deg,#ffd3e8,#ffb3d9);border:2px solid #ff7fb8;color:#a12a63;font-weight:800;font-size:15px;display:flex;align-items:center;gap:8px;width:100%;text-align:left}
+#bossBanner .face{font-size:26px}
+#checkinBanner{margin:0 0 4px;padding:7px 10px;border-radius:12px;background:#fff8dc;border:2px solid #ffcf5c;color:#8a6d00;font-weight:700;font-size:13px;width:100%;text-align:left}
+#hud{display:flex;justify-content:space-between;color:#fff;font-weight:800;text-shadow:0 2px 0 rgba(93,163,58,.8);font-size:14px;padding:1px 2px}
+#bossHp{display:none;align-items:center;gap:8px;color:#a12a63;font-weight:800;font-size:14px;padding:2px}
+#bossHp .bar{flex:1;height:14px;background:#fff;border:2px solid #ff7fb8;border-radius:999px;overflow:hidden}
+#bossHp .fill{height:100%;background:linear-gradient(90deg,#ff7fb8,#ff4d94);transition:width .3s}
+/* 棋盘 */
+#boardWrap{flex:1;position:relative;min-height:0;container-type:size}
+#board{position:absolute;inset:0}
+.tile{position:absolute;width:13cqw;height:14cqh;background:linear-gradient(180deg,#fffef8,#fdf3d8);border:2px solid #7cc24f;border-radius:9px;box-shadow:0 3px 0 #5da33a,0 4px 6px rgba(0,0,0,.18);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:clamp(18px,6.2vw,30px);line-height:1;padding:0;transition:transform .12s}
+.tile small{font-size:9px;color:#7a9a55;font-weight:700;margin-top:1px}
+.tile.covered{filter:brightness(.72) saturate(.8)}
+#board[data-mode="2"] .tile{height:9.8cqh;font-size:clamp(15px,5vw,24px)}
+#board[data-mode="2"] .tile small{font-size:8px}
+.tile:not(.covered):active{transform:scale(.92)}
+#grass{position:relative;height:34px;flex:none}
+#runner{position:absolute;bottom:0;font-size:28px;cursor:pointer;animation:run 4.2s linear forwards;filter:drop-shadow(0 3px 2px rgba(0,0,0,.25));z-index:60;background:none;padding:0}
+@keyframes run{from{left:-12%}to{left:104%}}
+#reserve{display:flex;gap:6px;justify-content:center;min-height:0}
+#reserve .rtile{width:44px;height:50px;background:#fffdf4;border:2px dashed #7cc24f;border-radius:9px;font-size:24px;display:flex;align-items:center;justify-content:center;padding:0}
+/* 卡槽 */
+#fence{flex:none;background:repeating-linear-gradient(90deg,#b07a45 0 14px,#96633a 14px 28px);border:3px solid #7d5127;border-radius:14px;padding:8px 6px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.15)}
+#tray{display:flex;gap:5px;justify-content:center}
+.slot{flex:1;max-width:56px;aspect-ratio:.86;background:rgba(255,253,244,.35);border:2px dashed rgba(255,255,255,.65);border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:clamp(18px,6vw,28px)}
+.slot.full{background:linear-gradient(180deg,#fffef8,#fdf3d8);border:2px solid #7cc24f}
+.slot small{font-size:9px;color:#7a9a55;font-weight:700}
+#tools{display:flex;gap:8px;margin-top:7px}
+#tools button{flex:1;padding:11px 2px;border-radius:14px;background:linear-gradient(180deg,#5db9ff,#1e88e5);color:#fff;font-size:15px;font-weight:800;box-shadow:0 4px 0 #1565c0}
+#tools button:active{transform:translateY(2px);box-shadow:0 2px 0 #1565c0}
+#tools button:disabled{opacity:.45;box-shadow:none}
+/* 弹窗 */
+.mask{position:fixed;inset:0;background:rgba(40,70,20,.55);display:flex;align-items:center;justify-content:center;z-index:100;padding:18px}
+.modal{background:#fffdf4;border:3px solid #7cc24f;border-radius:20px;box-shadow:0 8px 0 rgba(93,163,58,.5);padding:18px;width:100%;max-width:360px;max-height:88dvh;overflow:auto;text-align:center}
+.modal h2{margin:2px 0 10px;color:#4a7a26}
+.modal .close{margin-top:12px;padding:10px 26px;border-radius:12px;background:#5da33a;color:#fff;font-weight:800;font-size:15px}
+.rewardCard{position:relative;background:linear-gradient(180deg,#fff7fb,#ffe3f0);border:3px solid #ff7fb8;border-radius:16px;padding:18px 10px 12px;margin:8px auto;max-width:220px}
+.rewardCard:before{content:"获得卡牌";position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:#e53935;color:#fff;font-weight:800;padding:3px 18px;border-radius:4px;box-shadow:0 2px 0 #b71c1c;white-space:nowrap}
+.rewardCard .face{font-size:64px;line-height:1.15}
+.rewardCard .nm{font-weight:800;font-size:18px;color:#a12a63}
+.stars{color:#ffb300;font-size:17px;letter-spacing:2px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.cell{background:#f2fbe6;border:2px solid #cdebb4;border-radius:12px;padding:8px 2px;font-size:26px}
+.cell .nm{font-size:11px;font-weight:700;color:#4a7a26}
+.cell .ct{font-size:11px;color:#8a6d00;font-weight:800}
+.cell.locked{opacity:.45;filter:grayscale(1)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:10px 0}
+.cal .d{background:#f2fbe6;border:2px solid #cdebb4;border-radius:10px;padding:6px 0;font-size:20px}
+.cal .d small{display:block;font-size:10px;color:#7a9a55;font-weight:700}
+.cal .d.done{background:#ffe9a8;border-color:#ffcf5c}
+.cal .d.today{border-color:#ff8c1a;box-shadow:0 0 0 2px #ffd9ae}
+table.lb{width:100%;border-collapse:collapse;font-size:14px}
+table.lb td,table.lb th{padding:6px 4px;border-bottom:1px solid #e3f2cf}
+.toast{position:fixed;left:50%;top:16%;transform:translateX(-50%);background:rgba(61,90,30,.94);color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;z-index:200;font-size:14px;max-width:90vw;text-align:center}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="topbar">
-    <div class="sheep" aria-hidden="true">🐑</div>
-    <div class="levels" role="tablist" aria-label="关卡">
-      <button id="lv1" class="on" type="button">第一关</button>
-      <button id="lv2" type="button">第二关</button>
+<div id="app">
+  <div id="copyright">© 版权与最终解释权归刘思涛本人所有 · 未经许可不得转载商用</div>
+
+  <div id="auth">
+    <div class="logo">🐑</div>
+    <h1>羊了个羊</h1>
+    <div class="sub">注册账号 · 云端存进度 · 抓羊进羊圈</div>
+    <div id="cfgWarn" class="hidden">⚠️ 游戏数据库还没配置好，暂时不能注册登录。<br>配置好 Supabase 后刷新本页即可。</div>
+    <div class="card">
+      <div class="tabs">
+        <button id="tabLogin" class="on">登录</button>
+        <button id="tabRegister">注册</button>
+      </div>
+      <input id="inUser" placeholder="账号（3-20位小写字母/数字/_）" autocomplete="username">
+      <input id="inPass" type="password" placeholder="密码（至少6位）" autocomplete="current-password">
+      <input id="inNick" class="hidden" placeholder="昵称（排行榜显示，最多12字）">
+      <div class="err" id="authErr"></div>
+      <button class="bigbtn" id="authBtn">登录进游戏</button>
     </div>
-    <div class="stats">
-      <div class="stat"><b id="remain">0</b><span>剩余牌</span></div>
-      <div class="stat"><b id="timer">0:00</b><span>用时</span></div>
+  </div>
+
+  <div id="game" class="hidden">
+    <div id="topbar">
+      <div class="who" id="who"></div>
+      <span class="chip" id="sheepChip">🐑 0</span>
+      <button class="iconbtn" id="btnPen" title="羊圈">🏡</button>
+      <button class="iconbtn" id="btnLb" title="排行榜">🏆</button>
+      <button class="iconbtn" id="btnMusic" title="音乐">🔊</button>
+      <button class="iconbtn" id="btnOut" title="退出">🚪</button>
     </div>
-    <button class="icon-btn" id="soundBtn" type="button" aria-label="声音开关">🔊</button>
-  </div>
-
-  <p class="tip" id="tip">点<b>亮着的牌</b>拿进槽位，凑齐 <b>3 张相同</b>就消除，槽位满 7 张就输啦</p>
-
-  <div class="board" id="board" aria-label="牌面"></div>
-
-  <div class="holding" id="holding">
-    <span>暂存区<br>点牌放回槽位</span>
-    <div class="hslots" id="hslots"></div>
-  </div>
-
-  <div class="slotbar" id="slotbar" aria-label="槽位"></div>
-
-  <div class="tools">
-    <button class="tool" id="toolOut" type="button">移出<small>3 张暂存</small><span class="badge" id="badgeOut">1</span></button>
-    <button class="tool" id="toolUndo" type="button">撤销<small>退回一步</small><span class="badge" id="badgeUndo">1</span></button>
-    <button class="tool" id="toolShuffle" type="button">洗牌<small>重排牌面</small><span class="badge" id="badgeShuffle">1</span></button>
-    <button class="tool restart" id="toolRestart" type="button">重开<small>换一局</small></button>
-  </div>
-
-  <p class="wins" id="wins"></p>
-</div>
-
-<div class="overlay" id="overlay">
-  <div class="card">
-    <div class="big" id="ovEmoji">🐑</div>
-    <h2 id="ovTitle">过关啦</h2>
-    <p id="ovText"></p>
-    <div class="btns" id="ovBtns"></div>
+    <div id="levels">
+      <button data-level="1">第一关 · 热身</button>
+      <button data-level="2">第二关 · 地狱</button>
+    </div>
+    <button id="bossBanner"><span class="face">🎀🐑</span><span>大BOSS「🐑斯涵」来袭！打赢把她抓进羊圈</span></button>
+    <button id="checkinBanner">📅 每日一羊签到</button>
+    <div id="hud"><span id="hudLevel"></span><span id="hudLeft"></span><span id="hudTime">⏱ 0:00</span></div>
+    <div id="bossHp"><span>🎀🐑斯涵</span><div class="bar"><div class="fill" id="bossFill"></div></div><span id="bossHpNum"></span></div>
+    <div id="boardWrap"><div id="board"></div></div>
+    <div id="grass"></div>
+    <div id="reserve"></div>
+    <div id="fence"><div id="tray"></div></div>
+    <div id="tools">
+      <button id="toolRemove">移出</button>
+      <button id="toolUndo">撤回</button>
+      <button id="toolShuffle">洗牌</button>
+    </div>
   </div>
 </div>
-
+<div id="modalRoot"></div>
 <script>
-(function(){
-  "use strict";
-  var TYPES = ["🐑","🌿","🥕","🍎","🌽","🍇","🧀","🍞","🥛","🍓","🍋","🍄","🔔","⭐"];
-  var SLOT_MAX = 7;
+"use strict";
+const SUPABASE_URL = "https://ktlewzcoxywbpfizzyqb.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_MzMYP38usSlMacCEvnvNPw_CyNy7_Er"; // publishable key，前端公开
+const CONFIGURED = !SUPABASE_URL.includes("__") && !SUPABASE_ANON_KEY.includes("__");
 
-  var boardEl = document.getElementById("board");
-  var slotEl = document.getElementById("slotbar");
-  var holdingEl = document.getElementById("holding");
-  var hslotsEl = document.getElementById("hslots");
-  var remainEl = document.getElementById("remain");
-  var timerEl = document.getElementById("timer");
-  var tipEl = document.getElementById("tip");
-  var winsEl = document.getElementById("wins");
-  var overlay = document.getElementById("overlay");
+const TILE_TYPES = [
+  ["🐑","小羊"],["🐏","角羊"],["🌾","麦穗"],["🥕","胡萝卜"],["🍎","苹果"],
+  ["🌻","向日葵"],["🍄","蘑菇"],["⭐","星星"],["❤️","爱心"],["🍀","幸运草"],
+  ["🎃","南瓜"],["🍓","草莓"],["🐰","兔子"],["🐥","小鸡"]
+];
+const SHEEP = {
+  fennen:{face:"🌸🐑",name:"粉粉羊",stars:3}, xiaobai:{face:"🐑",name:"小白羊",stars:2},
+  jiaojiao:{face:"🐏",name:"角角羊",stars:3}, mojing:{face:"🕶️🐑",name:"墨镜羊",stars:4},
+  huahua:{face:"🌻🐑",name:"花花羊",stars:3}, juanjuan:{face:"🌀🐑",name:"卷卷羊",stars:3},
+  caocao:{face:"🍀🐑",name:"草草羊",stars:3}, xingxing:{face:"⭐🐑",name:"星星羊",stars:4},
+  jinjin:{face:"👑🐑",name:"金羊羊",stars:5}, honghong:{face:"❤️🐑",name:"红红羊",stars:3},
+  lanlan:{face:"💙🐑",name:"蓝蓝羊",stars:3}, zizi:{face:"💜🐑",name:"紫紫羊",stars:4},
+  qiandao:{face:"🎁🐑",name:"限定签到羊",stars:5}, sihan:{face:"🎀🐑",name:"🐑斯涵",stars:5}
+};
+const CHECKIN_REWARDS = ["fennen","xiaobai","jiaojiao","mojing","huahua","juanjuan","qiandao"];
+const CATCH_POOL = [["fennen",16],["xiaobai",16],["jiaojiao",12],["huahua",12],["juanjuan",10],
+  ["caocao",10],["honghong",8],["lanlan",6],["mojing",5],["xingxing",3],["zizi",1.5],["jinjin",0.5]];
 
-  var level = 1;
-  var tiles = [];        // {id,x,y,layer,type,removed}
-  var slot = [];         // types
-  var holding = [];      // types
-  var tools = { out:1, undo:1, shuffle:1 };
-  var history = [];
-  var locked = false;
-  var over = false;
-  var revived = false;
-  var moves = 0;
-  var wins = { 1:0, 2:0 };
-  var startAt = null, timerId = null, elapsedBefore = 0;
-  var soundOn = true, audioCtx = null;
+const $ = id => document.getElementById(id);
+let token = localStorage.getItem("yang_token") || "";
+let nickname = "";
+let state = {level:1, sheepCounts:{}, caughtTotal:0, bossCleared:false, best:{}};
+let streak = 0, lastCheckin = null;
+let saveTimer = null;
 
-  /* ---------- sound ---------- */
-  function beep(freq, dur, type, vol, delay){
-    if(!soundOn) return;
+function toast(msg){
+  const t=document.createElement("div"); t.className="toast"; t.textContent=msg;
+  document.body.appendChild(t); setTimeout(()=>t.remove(),2400);
+}
+function shanghaiToday(){
+  return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+}
+async function rpc(fn,args){
+  const r = await fetch(SUPABASE_URL.replace(/\/$/,"")+"/rest/v1/rpc/"+fn,{
+    method:"POST",
+    headers:{"apikey":SUPABASE_ANON_KEY,"Authorization":"Bearer "+SUPABASE_ANON_KEY,"Content-Type":"application/json"},
+    body:JSON.stringify(args||{})
+  });
+  const data = await r.json().catch(()=>null);
+  if(!r.ok){
+    const m = (data&&(data.message||data.hint))||("请求失败 "+r.status);
+    throw new Error(m);
+  }
+  return data;
+}
+function applyAccount(d){
+  nickname = d.nickname||nickname;
+  if(d.state) state = Object.assign({level:1,sheepCounts:{},caughtTotal:0,bossCleared:false,best:{}},d.state);
+  if(typeof d.streak==="number") streak=d.streak;
+  if("last_checkin" in d) lastCheckin=d.last_checkin;
+  $("who").textContent = "👋 "+nickname;
+  updateSheepChip(); updateCheckinBanner(); updateLevelButtons();
+}
+function updateSheepChip(){ $("sheepChip").textContent = "🐑 "+(state.caughtTotal||0); }
+function saveSoon(){
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(async()=>{
+    try{ const d=await rpc("save_state",{p_token:token,p_state:state});
+      if(d&&d.state){ state=Object.assign(state,d.state); updateSheepChip(); }
+    }catch(e){ /* 下次再存 */ }
+  },800);
+}
+document.addEventListener("visibilitychange",()=>{ if(document.hidden&&token) saveSoon(); });
+
+/* ---------- 音乐音效（WebAudio 合成） ---------- */
+let audioCtx=null, musicOn=localStorage.getItem("yang_music")!=="0", musicTimer=null, noteIdx=0;
+const MELODY=[523,587,659,784,659,587,523,587,659,659,587,523,440,523,587,523];
+function ensureAudio(){
+  if(!audioCtx){ try{ audioCtx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} }
+  if(audioCtx&&audioCtx.state==="suspended") audioCtx.resume();
+}
+function beep(freq,dur,type,vol){
+  if(!audioCtx||!musicOn) return;
+  const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+  o.type=type||"sine"; o.frequency.value=freq;
+  g.gain.setValueAtTime(vol||0.06,audioCtx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+(dur||0.15));
+  o.connect(g).connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime+(dur||0.15));
+}
+function startMusic(){
+  stopMusic(); if(!musicOn) return; ensureAudio();
+  musicTimer=setInterval(()=>{ beep(MELODY[noteIdx%MELODY.length],0.32,"triangle",0.035); noteIdx++; },340);
+}
+function stopMusic(){ if(musicTimer){clearInterval(musicTimer);musicTimer=null;} }
+function sfx(kind){
+  ensureAudio(); if(!musicOn) return;
+  if(kind==="tap") beep(700,0.08,"sine",0.05);
+  else if(kind==="clear"){ beep(880,0.12,"sine",0.07); setTimeout(()=>beep(1175,0.16,"sine",0.07),90); }
+  else if(kind==="catch"){ [784,988,1175,1568].forEach((f,i)=>setTimeout(()=>beep(f,0.18,"triangle",0.08),i*110)); }
+  else if(kind==="lose"){ beep(330,0.3,"sawtooth",0.04); setTimeout(()=>beep(262,0.4,"sawtooth",0.04),200); }
+  else if(kind==="win"){ [523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,0.25,"triangle",0.08),i*140)); }
+}
+document.addEventListener("pointerdown",()=>{ ensureAudio(); if(musicOn&&!musicTimer&&token) startMusic(); },{passive:true});
+$("btnMusic").textContent = musicOn?"🔊":"🔇";
+$("btnMusic").onclick=()=>{
+  musicOn=!musicOn; localStorage.setItem("yang_music",musicOn?"1":"0");
+  $("btnMusic").textContent=musicOn?"🔊":"🔇";
+  if(musicOn) startMusic(); else stopMusic();
+};
+
+/* ---------- 弹窗 ---------- */
+function showModal(html){
+  $("modalRoot").innerHTML='<div class="mask"><div class="modal">'+html+'</div></div>';
+  $("modalRoot").querySelector(".mask").addEventListener("click",e=>{
+    if(e.target.classList.contains("mask")) closeModal();
+  });
+}
+function closeModal(){ $("modalRoot").innerHTML=""; }
+function sheepCardHtml(id){
+  const s=SHEEP[id];
+  return '<div class="rewardCard"><div class="face">'+s.face+'</div><div class="nm">'+s.name+
+    '</div><div class="stars">'+"★".repeat(s.stars)+"☆".repeat(5-s.stars)+"</div></div>";
+}
+function gainSheep(id,fromCheckin){
+  if(!fromCheckin){
+    state.sheepCounts[id]=(state.sheepCounts[id]||0)+1;
+    state.caughtTotal=(state.caughtTotal||0)+1;
+    updateSheepChip(); saveSoon();
+  }
+  sfx("catch");
+  showModal("<h2>🎉 抓到啦！</h2>"+sheepCardHtml(id)+
+    '<button class="close" onclick="closeModal()">收进羊圈</button>');
+}
+
+/* ---------- 牌局 ---------- */
+let mode=1, tiles=[], tray=[], reserve=[], tools={}, revived=false;
+let bossHp=30, startAt=0, timerInt=null, history=[], playing=false, runnerTimer=null;
+
+function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function layoutPositions(m){
+  const pos=[];
+  const layer=(cols,rows,ox,oy,z,ystep)=>{
+    for(let r=0;r<rows;r++) for(let c=0;c<cols;c++)
+      pos.push({x:2+c*13.4+ox, y:oy+r*(ystep||11), z});
+  };
+  if(m===1){ layer(6,4,4,2,0,16); layer(4,3,17,10,1,16); }          // 24+12=36
+  else if(m===2){ layer(7,7,0,0,0); layer(7,6,3.4,3.5,1); layer(6,5,9,7,2);
+    for(let i=0;i<14;i++) pos.push({x:2+(i%7)*13.4, y:80+Math.floor(i/7)*9.5, z:3}); } // 49+42+30+14=135
+  else { layer(7,6,0,2,0,13); layer(6,5,9,8,1,13); layer(6,3,9,20,2,13); } // 42+30+18=90 BOSS
+  return pos;
+}
+function makeTypes(count){
+  const types=[];
+  for(let i=0;i<count/3;i++) { const t=i%TILE_TYPES.length; types.push(t,t,t); }
+  // 尽量避免死局：洗到前排有同类可凑为止（最多试30次）
+  for(let k=0;k<30;k++){
+    shuffle(types);
+    const head=types.slice(0,Math.min(21,count));
+    const cnt={}; head.forEach(t=>cnt[t]=(cnt[t]||0)+1);
+    if(Object.values(cnt).some(v=>v>=2)) break;
+  }
+  return types;
+}
+function startGame(m){
+  mode=m; tray=[]; reserve=[]; history=[]; revived=false; playing=true;
+  tools={remove:1,undo:1,shuffle:1}; bossHp=30;
+  const pos=layoutPositions(m), types=makeTypes(pos.length);
+  tiles=pos.map((p,i)=>({id:i,type:types[i],x:p.x,y:p.y,z:p.z,gone:false}));
+  startAt=Date.now();
+  clearInterval(timerInt);
+  timerInt=setInterval(updateHud,500);
+  clearInterval(runnerTimer);
+  runnerTimer=setInterval(()=>{ if(playing&&Math.random()<0.55) spawnRunner(); },45000);
+  $("bossHp").style.display = m==="boss"?"flex":"none";
+  updateLevelButtons(); render();
+}
+function updateLevelButtons(){
+  document.querySelectorAll("#levels button").forEach(b=>{
+    const lv=+b.dataset.level;
+    b.classList.toggle("on",mode===lv);
+    b.disabled = lv===2 && (state.level||1)<2;
+    b.textContent = lv===1?"第一关 · 热身":((state.level||1)<2?"第二关 · 🔒":"第二关 · 地狱");
+  });
+}
+function isCovered(t){
+  return tiles.some(o=>!o.gone&&o.z>t.z&&Math.abs(o.x-t.x)<10.5&&Math.abs(o.y-t.y)<9.5);
+}
+function remaining(){ return tiles.filter(t=>!t.gone).length; }
+function updateHud(){
+  $("hudLevel").textContent = mode==="boss"?"🎀 BOSS战":("第"+mode+"关");
+  $("hudLeft").textContent = "剩余 "+remaining()+" 张";
+  const s=Math.floor((Date.now()-startAt)/1000);
+  $("hudTime").textContent="⏱ "+Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+  if(mode==="boss"){
+    $("bossFill").style.width=(bossHp/30*100)+"%";
+    $("bossHpNum").textContent=bossHp+"/30";
+  }
+}
+function render(){
+  const board=$("board"); board.innerHTML=""; board.dataset.mode=mode;
+  tiles.filter(t=>!t.gone).sort((a,b)=>a.z-b.z).forEach(t=>{
+    const b=document.createElement("button");
+    b.className="tile"+(isCovered(t)?" covered":"");
+    b.style.left=t.x+"%"; b.style.top=t.y+"%"; b.style.zIndex=t.z*10+1;
+    b.innerHTML=TILE_TYPES[t.type][0]+"<small>"+TILE_TYPES[t.type][1]+"</small>";
+    b.onclick=()=>clickTile(t);
+    board.appendChild(b);
+  });
+  const trayEl=$("tray"); trayEl.innerHTML="";
+  for(let i=0;i<7;i++){
+    const d=document.createElement("div");
+    const t=tray[i];
+    d.className="slot"+(t?" full":"");
+    if(t) d.innerHTML=TILE_TYPES[t.type][0]+"<small>"+TILE_TYPES[t.type][1]+"</small>";
+    trayEl.appendChild(d);
+  }
+  const res=$("reserve"); res.innerHTML="";
+  reserve.forEach((t,i)=>{
+    const b=document.createElement("button");
+    b.className="rtile"; b.textContent=TILE_TYPES[t.type][0];
+    b.onclick=()=>{ if(tray.length>=7){toast("卡槽满了");return;}
+      snapshot(); reserve.splice(i,1); pushTray(t); afterMove(); };
+    res.appendChild(b);
+  });
+  $("toolRemove").disabled=!tools.remove||tray.length===0;
+  $("toolRemove").textContent="移出"+(tools.remove?"":" ✓");
+  $("toolUndo").disabled=!tools.undo||history.length===0;
+  $("toolUndo").textContent="撤回"+(tools.undo?"":" ✓");
+  $("toolShuffle").disabled=!tools.shuffle;
+  $("toolShuffle").textContent="洗牌"+(tools.shuffle?"":" ✓");
+  updateHud();
+}
+function snapshot(){
+  history.push(JSON.stringify({gone:tiles.map(t=>t.gone),tray:tray.map(t=>t.id),
+    reserve:reserve.map(t=>t.id),bossHp,types:tiles.map(t=>t.type)}));
+  if(history.length>30) history.shift();
+}
+function pushTray(t){
+  const idx=tray.map(x=>x.type).lastIndexOf(t.type);
+  if(idx>=0) tray.splice(idx+1,0,t); else tray.push(t);
+}
+function clickTile(t){
+  if(!playing||t.gone) return;
+  if(isCovered(t)){ toast("这张被压住了，先点上面的"); return; }
+  if(tray.length>=7){ lose(); return; }
+  snapshot(); t.gone=true; pushTray(t); sfx("tap"); afterMove();
+}
+function afterMove(){
+  // 三同消除
+  let cleared=false;
+  for(let i=0;i+2<tray.length;i++){
+    if(tray[i].type===tray[i+1].type&&tray[i].type===tray[i+2].type){
+      tray.splice(i,3); cleared=true; break;
+    }
+  }
+  if(cleared){
+    sfx("clear");
+    if(mode==="boss"){ bossHp=Math.max(0,bossHp-1); if(bossHp===0){ render(); winBoss(); return; } }
+    if(Math.random()<0.35) spawnRunner();
+  }
+  render();
+  if(remaining()===0&&tray.length===0&&reserve.length===0){ win(); return; }
+  if(tray.length>=7) lose();
+}
+function elapsed(){ return Math.floor((Date.now()-startAt)/1000); }
+function win(){
+  playing=false; clearInterval(timerInt); sfx("win");
+  const key="lv"+mode, t=elapsed();
+  if(!state.best[key]||t<state.best[key]) state.best[key]=t;
+  if(mode===1&&(state.level||1)<2) state.level=2;
+  saveSoon(); updateLevelButtons();
+  showModal("<h2>🎉 通关啦！</h2><p>用时 "+t+" 秒"+(mode===1?"<br>第二关地狱难度已解锁！":"<br>你就是羊圈之王！")+
+    '</p><button class="close" onclick="closeModal();startGame('+(mode===1?2:2)+')">再来一局</button>');
+}
+function winBoss(){
+  playing=false; clearInterval(timerInt); sfx("win");
+  const first=!state.bossCleared;
+  state.bossCleared=true;
+  state.sheepCounts.sihan=(state.sheepCounts.sihan||0)+1;
+  state.caughtTotal=(state.caughtTotal||0)+1;
+  updateSheepChip(); saveSoon();
+  showModal("<h2>🎀 打赢 🐑斯涵 啦！</h2>"+sheepCardHtml("sihan")+
+    "<p>"+(first?"五星斯涵已进羊圈！":"斯涵又被你抓了一只！")+
+    '</p><button class="close" onclick="closeModal()">收下</button>');
+}
+function lose(){
+  if(!playing) return;
+  sfx("lose");
+  if(!revived){
+    showModal("<h2>😭 卡槽满了</h2><p>斯涵在旁边偷笑……要复活吗？<br>复活会清掉卡槽里3张牌。</p>"+
+      '<button class="close" id="btnRevive">复活继续</button> '+
+      '<button class="close" style="background:#999" onclick="closeModal();startGame(mode)">重开一局</button>');
+    $("btnRevive").onclick=()=>{
+      revived=true; tray.splice(0,3); closeModal(); render(); toast("复活成功，加油！");
+    };
+  }else{
+    playing=false; clearInterval(timerInt);
+    showModal("<h2>😭 还是满了</h2><p>这局就到这儿，再来一把！</p>"+
+      '<button class="close" onclick="closeModal();startGame(mode)">重开一局</button>');
+  }
+}
+$("toolRemove").onclick=()=>{
+  if(!tools.remove||!tray.length) return;
+  snapshot(); tools.remove=0;
+  reserve=reserve.concat(tray.splice(0,3)); render(); toast("已移出3张，点它们可放回卡槽");
+};
+$("toolUndo").onclick=()=>{
+  if(!tools.undo||!history.length) return;
+  const s=JSON.parse(history.pop()); tools.undo=0;
+  tiles.forEach((t,i)=>{ t.gone=s.gone[i]; t.type=s.types[i]; });
+  tray=s.tray.map(id=>tiles[id]); reserve=s.reserve.map(id=>tiles[id]); bossHp=s.bossHp;
+  playing=true; render();
+};
+$("toolShuffle").onclick=()=>{
+  if(!tools.shuffle) return;
+  snapshot(); tools.shuffle=0;
+  const alive=tiles.filter(t=>!t.gone);
+  const types=shuffle(alive.map(t=>t.type));
+  alive.forEach((t,i)=>t.type=types[i]);
+  render(); toast("洗好啦");
+};
+document.querySelectorAll("#levels button").forEach(b=>{
+  b.onclick=()=>startGame(+b.dataset.level);
+});
+$("bossBanner").onclick=()=>{
+  showModal("<h2>🎀 大BOSS来袭</h2>"+sheepCardHtml("sihan")+
+    "<p>90张牌 · 30点血<br>每消除一组扣1点血<br>打赢就能把 🐑斯涵 抓进羊圈！</p>"+
+    '<button class="close" id="btnBossGo">开始挑战</button>');
+  $("btnBossGo").onclick=()=>{ closeModal(); startGame("boss"); };
+};
+
+/* ---------- 抓羊 ---------- */
+function spawnRunner(){
+  if($("runner")) return;
+  const b=document.createElement("button");
+  b.id="runner"; b.textContent="🐑"; b.title="点我抓羊！";
+  b.onclick=()=>{
+    b.remove();
+    let r=Math.random()*100, id="xiaobai";
+    for(const [k,w] of CATCH_POOL){ if((r-=w)<=0){ id=k; break; } }
+    gainSheep(id,false);
+  };
+  b.addEventListener("animationend",()=>b.remove());
+  $("grass").appendChild(b);
+  toast("🐑 有小羊跑过，快点它！");
+}
+$("btnPen").onclick=()=>{
+  const kinds=Object.keys(SHEEP);
+  const got=kinds.filter(k=>(state.sheepCounts[k]||0)>0).length;
+  let html="<h2>🏡 我的羊圈</h2><p>已集齐 "+got+"/"+kinds.length+" 种 · 共 "+(state.caughtTotal||0)+" 只</p><div class='grid'>";
+  kinds.forEach(k=>{
+    const c=state.sheepCounts[k]||0;
+    html+="<div class='cell"+(c?"":" locked")+"'>"+(c?SHEEP[k].face:"❓")+
+      "<div class='nm'>"+SHEEP[k].name+"</div><div class='ct'>"+(c?"×"+c:"未抓到")+"</div></div>";
+  });
+  html+='</div><button class="close" onclick="closeModal()">关闭</button>';
+  showModal(html);
+};
+$("btnLb").onclick=async()=>{
+  showModal("<h2>🏆 羊圈排行榜</h2><p>加载中…</p>");
+  try{
+    const rows=await rpc("leaderboard",{});
+    let html="<h2>🏆 羊圈排行榜</h2><table class='lb'><tr><th>名次</th><th>昵称</th><th>羊总数</th><th>种类</th></tr>";
+    (rows||[]).forEach((r,i)=>{
+      html+="<tr><td>"+(i+1)+"</td><td>"+escapeHtml(r.nickname)+"</td><td>"+r.caughtTotal+"</td><td>"+r.sheepKinds+"</td></tr>";
+    });
+    if(!rows||!rows.length) html+="<tr><td colspan='4'>还没有人上榜，快去抓羊！</td></tr>";
+    html+='</table><button class="close" onclick="closeModal()">关闭</button>';
+    showModal(html);
+  }catch(e){ showModal("<h2>🏆 羊圈排行榜</h2><p>加载失败："+escapeHtml(e.message)+'</p><button class="close" onclick="closeModal()">关闭</button>'); }
+};
+function escapeHtml(s){
+  return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+/* ---------- 每日签到 ---------- */
+function rewardForStreak(s){ return CHECKIN_REWARDS[((s-1)%7+7)%7]; }
+function checkedToday(){ return lastCheckin===shanghaiToday(); }
+function updateCheckinBanner(){
+  const el=$("checkinBanner"); if(!el) return;
+  if(checkedToday()){
+    el.textContent="📅 今日已领取 ✓ · 已连签 "+streak+" 天 · 明天领 "+SHEEP[rewardForStreak(streak+1)].name;
+  }else{
+    el.textContent="📅 每日一羊：点我签到领羊！"+(streak?"（已连签 "+streak+" 天）":"");
+  }
+}
+function openCheckin(){
+  const todayDone=checkedToday();
+  const yesterday=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(Date.now()-864e5));
+  const base=todayDone?streak:(lastCheckin===yesterday?streak+1:1);
+  let html="<h2>📅 每日一羊签到</h2><p>"+(todayDone?"今天已经领过啦，明天再来":"连签第7天送限定签到羊，断签重新算")+"</p><div class='cal'>";
+  for(let d=1;d<=7;d++){
+    const id=CHECKIN_REWARDS[d-1];
+    const cls=todayDone?(d<=((streak-1)%7)+1?"done":""):(d===((base-1)%7)+1?"today":(d<((base-1)%7)+1?"done":""));
+    html+="<div class='d "+cls+"'>"+SHEEP[id].face+"<small>第"+d+"天</small></div>";
+  }
+  html+="</div>";
+  if(!todayDone) html+='<button class="bigbtn" id="btnCheckin">签到领羊</button>';
+  html+='<button class="close" onclick="closeModal()">关闭</button>';
+  showModal(html);
+  if(!todayDone) $("btnCheckin").onclick=doCheckin;
+}
+async function doCheckin(){
+  const btn=$("btnCheckin"); if(btn) btn.disabled=true;
+  try{
+    const d=await rpc("check_in",{p_token:token});
+    streak=d.streak; lastCheckin=d.last_checkin;
+    if(d.state){ state=Object.assign(state,d.state); updateSheepChip(); }
+    updateCheckinBanner();
+    if(d.already){ toast("今天已经领过了"); closeModal(); }
+    else gainSheep(d.sheepId,true);
+  }catch(e){ toast("签到失败："+e.message); if(btn) btn.disabled=false; }
+}
+$("checkinBanner").onclick=openCheckin;
+
+/* ---------- 登录注册 ---------- */
+let authMode="login";
+function setAuthMode(m){
+  authMode=m;
+  $("tabLogin").classList.toggle("on",m==="login");
+  $("tabRegister").classList.toggle("on",m==="register");
+  $("inNick").classList.toggle("hidden",m==="login");
+  $("authBtn").textContent=m==="login"?"登录进游戏":"注册并进游戏";
+  $("authErr").textContent="";
+}
+$("tabLogin").onclick=()=>setAuthMode("login");
+$("tabRegister").onclick=()=>setAuthMode("register");
+function enterGame(){
+  $("auth").classList.add("hidden");
+  $("game").classList.remove("hidden");
+  startGame(1);
+  if(musicOn) startMusic();
+  if(!checkedToday()) setTimeout(openCheckin,600);
+}
+$("authBtn").onclick=async()=>{
+  if(!CONFIGURED){ $("authErr").textContent="数据库还没配置好，稍后再来"; return; }
+  const u=$("inUser").value.trim().toLowerCase(), p=$("inPass").value, n=$("inNick").value.trim();
+  if(!/^[a-z0-9_]{3,20}$/.test(u)){ $("authErr").textContent="账号要3-20位小写字母/数字/_"; return; }
+  if(p.length<6){ $("authErr").textContent="密码至少6位"; return; }
+  $("authBtn").disabled=true; $("authErr").textContent="";
+  try{
+    const d=authMode==="register"
+      ? await rpc("register_player",{p_username:u,p_password:p,p_nickname:n||u})
+      : await rpc("login_player",{p_username:u,p_password:p});
+    token=d.token; localStorage.setItem("yang_token",token);
+    applyAccount(d); enterGame();
+    toast("欢迎回来，"+nickname+"！");
+  }catch(e){ $("authErr").textContent=e.message; }
+  $("authBtn").disabled=false;
+};
+$("inPass").addEventListener("keydown",e=>{ if(e.key==="Enter") $("authBtn").click(); });
+$("btnOut").onclick=()=>{
+  saveSoon(); token=""; localStorage.removeItem("yang_token");
+  stopMusic(); clearInterval(timerInt); playing=false;
+  $("game").classList.add("hidden"); $("auth").classList.remove("hidden");
+};
+
+/* ---------- 启动 ---------- */
+(async function init(){
+  if(!CONFIGURED){
+    $("cfgWarn").classList.remove("hidden");
+    $("authBtn").disabled=true;
+    return;
+  }
+  rpc("leaderboard",{}).catch(()=>{}); // 保活+预热
+  if(token){
     try{
-      if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if(audioCtx.state === "suspended") audioCtx.resume();
-      var t = audioCtx.currentTime + (delay || 0);
-      var o = audioCtx.createOscillator(), g = audioCtx.createGain();
-      o.type = type || "sine"; o.frequency.setValueAtTime(freq, t);
-      g.gain.setValueAtTime(vol || 0.12, t);
-      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-      o.connect(g); g.connect(audioCtx.destination);
-      o.start(t); o.stop(t + dur + 0.02);
-    }catch(e){}
-  }
-  function sPick(){ beep(620, .09, "triangle", .10); }
-  function sClear(){ beep(784,.12,"triangle",.12); beep(1047,.16,"triangle",.12,.08); beep(1319,.2,"triangle",.10,.16); }
-  function sBad(){ beep(196,.3,"sawtooth",.06); beep(147,.4,"sawtooth",.06,.15); }
-  function sWin(){ [523,659,784,1047,1319].forEach(function(f,i){ beep(f,.25,"triangle",.12,i*.13); }); }
-
-  /* ---------- level layouts ---------- */
-  function grid(list, layer, xs, ys){
-    xs.forEach(function(x){ ys.forEach(function(y){ list.push({x:x,y:y,layer:layer}); }); });
-  }
-  function layoutPositions(lv){
-    var p = [];
-    if(lv === 1){
-      grid(p, 0, [1,3,5,7,9,11], [1,3,5,7]);     // 24
-      grid(p, 1, [3,5,7,9],      [2,4]);         // 8
-      grid(p, 2, [5,7],          [3,5]);         // 4  -> 36 total
-      return { pos:p, rows:10, typeCount:6 };
-    }
-    // level 2
-    grid(p, 0, [0,2,4,6,8,10,12], [0,2,4,6,8,10]);   // 42
-    // knock out 4 corners of the base
-    p = p.filter(function(t){
-      return !(t.layer===0 && ((t.x===0||t.x===12) && (t.y===0||t.y===10)));
-    });                                                // 38
-    grid(p, 1, [1,3,5,7,9,11], [1,3,5,7,9]);           // 30
-    grid(p, 2, [2,4,6,8,10],   [0,2,4,6,8]);           // 25
-    grid(p, 3, [3,5,7,9],      [1,3,5,7]);             // 16
-    grid(p, 4, [4,6,8],        [2,4,6]);               // 9
-    grid(p, 5, [5,7],          [3,5]);                 // 4
-    grid(p, 0, [0,2,4,6,8,10,12], [13]);               // 7 bottom row
-    grid(p, 0, [1,3,5,7,9,11],    [15]);               // 6 bottom row
-    return { pos:p, rows:18, typeCount:14 };           // 135 total
-  }
-
-  function shuffleArr(a){
-    for(var i=a.length-1;i>0;i--){
-      var j = Math.floor(Math.random()*(i+1));
-      var t=a[i]; a[i]=a[j]; a[j]=t;
-    }
-    return a;
-  }
-
-  // Assign types so the game is hard but not hopeless:
-  // triples are dealt roughly in the order tiles become reachable.
-  function assignTypes(pos, typeCount){
-    var total = pos.length;
-    var triples = total / 3;
-    var typePool = shuffleArr(TYPES.slice(0, typeCount).map(function(_,i){return i;}));
-    var seq = [];
-    for(var i=0;i<triples;i++){
-      var ty = typePool[i % typePool.length];
-      seq.push(ty, ty, ty);
-    }
-    // blur the sequence a little so matching tiles aren't all neighbours
-    var win = 9;
-    for(var s=0;s<seq.length;s+=win){
-      var chunk = shuffleArr(seq.slice(s, s+win));
-      for(var k=0;k<chunk.length;k++) seq[s+k] = chunk[k];
-    }
-    // order positions by exposure (top layer first), shuffle within blocks
-    var order = pos.map(function(_,i){return i;}).sort(function(a,b){
-      return pos[b].layer - pos[a].layer || pos[a].y - pos[b].y;
-    });
-    var block = 12;
-    for(var b=0;b<order.length;b+=block){
-      var part = shuffleArr(order.slice(b, b+block));
-      for(var m=0;m<part.length;m++) order[b+m] = part[m];
-    }
-    var types = new Array(total);
-    order.forEach(function(posIdx, i){ types[posIdx] = seq[i]; });
-    return types;
-  }
-
-  function newGame(lv){
-    level = lv;
-    var layout = layoutPositions(lv);
-    var types = assignTypes(layout.pos, layout.typeCount);
-    tiles = layout.pos.map(function(p, i){
-      return { id:i, x:p.x, y:p.y, layer:p.layer, type:types[i], removed:false };
-    });
-    boardEl.style.setProperty("--rows", layout.rows);
-    boardEl.dataset.rows = layout.rows;
-    slot = []; holding = []; history = [];
-    tools = { out:1, undo:1, shuffle:1 };
-    locked = false; over = false; revived = false; moves = 0;
-    elapsedBefore = 0; startAt = null;
-    stopTimer(); timerEl.textContent = "0:00";
-    document.getElementById("lv1").classList.toggle("on", lv===1);
-    document.getElementById("lv2").classList.toggle("on", lv===2);
-    tipEl.innerHTML = lv===1
-      ? "第一关热热身：点<b>亮着的牌</b>，凑齐 <b>3 张相同</b>消除"
-      : "第二关才是真的羊了个羊……<b>槽位只有 7 格</b>，想清楚再点！";
-    hideOverlay();
-    render();
-  }
-
-  /* ---------- timer ---------- */
-  function fmt(sec){
-    var m = Math.floor(sec/60), s = sec%60;
-    return m + ":" + (s<10?"0":"") + s;
-  }
-  function startTimer(){
-    if(startAt) return;
-    startAt = Date.now();
-    timerId = setInterval(function(){
-      timerEl.textContent = fmt(elapsedBefore + Math.floor((Date.now()-startAt)/1000));
-    }, 500);
-  }
-  function stopTimer(){
-    if(timerId) clearInterval(timerId);
-    timerId = null;
-    if(startAt){ elapsedBefore += Math.floor((Date.now()-startAt)/1000); startAt = null; }
-  }
-  function elapsed(){ return elapsedBefore + (startAt ? Math.floor((Date.now()-startAt)/1000) : 0); }
-
-  /* ---------- game logic ---------- */
-  function isCovered(tile){
-    for(var i=0;i<tiles.length;i++){
-      var o = tiles[i];
-      if(o.removed || o.id===tile.id || o.layer<=tile.layer) continue;
-      if(Math.abs(o.x-tile.x)<2 && Math.abs(o.y-tile.y)<2) return true;
-    }
-    return false;
-  }
-  function remaining(){ return tiles.filter(function(t){return !t.removed;}).length; }
-
-  function snapshot(){
-    history.push(JSON.stringify({
-      removed: tiles.filter(function(t){return t.removed;}).map(function(t){return t.id;}),
-      types: tiles.map(function(t){return t.type;}),
-      slot: slot, holding: holding, moves: moves
-    }));
-    if(history.length > 60) history.shift();
-  }
-
-  function insertIntoSlot(type){
-    // group same types together, like the original
-    var idx = slot.lastIndexOf(type);
-    if(idx === -1) slot.push(type);
-    else slot.splice(idx+1, 0, type);
-  }
-
-  function afterSlotChange(){
-    // elimination?
-    var counts = {};
-    slot.forEach(function(t){ counts[t] = (counts[t]||0)+1; });
-    var triple = null;
-    Object.keys(counts).forEach(function(k){ if(counts[k]>=3) triple = +k; });
-    if(triple !== null){
-      locked = true;
-      render(triple);
-      sClear();
-      setTimeout(function(){
-        var removedCount = 0;
-        slot = slot.filter(function(t){
-          if(t===triple && removedCount<3){ removedCount++; return false; }
-          return true;
-        });
-        locked = false;
-        render();
-        checkEnd();
-      }, 320);
-      return;
-    }
-    render();
-    checkEnd();
-  }
-
-  function checkEnd(){
-    if(over || locked) return;
-    if(remaining()===0 && slot.length===0 && holding.length===0){
-      over = true; stopTimer(); wins[level]++;
-      sWin();
-      if(level===1){
-        showOverlay("🎉","第一关过啦！",
-          "用时 " + fmt(elapsed()) + "，点了 " + moves + " 张牌。<br>第二关才是真正的地狱，敢不敢来？",
-          [ {label:"挑战第二关 🐑", primary:true, fn:function(){ newGame(2); }},
-            {label:"再玩一次第一关", fn:function(){ newGame(1); }} ]);
-      }else{
-        showOverlay("👑","羊王诞生！",
-          "第二关通关！用时 " + fmt(elapsed()) + "，点了 " + moves + " 张牌。<br>这可是传说中通关率不到 0.1% 的关卡。",
-          [ {label:"再来一局第二关", primary:true, fn:function(){ newGame(2); }},
-            {label:"回第一关放松一下", fn:function(){ newGame(1); }} ]);
-      }
-      renderWins();
-      return;
-    }
-    if(slot.length >= SLOT_MAX){
-      lose("槽位满啦");
-      return;
-    }
-    if(remaining()===0 && slot.length>0){
-      // board empty: only hope is holding tiles completing triples,
-      // which afterSlotChange would already have cleared
-      var canMove = holding.length>0 && slot.length<SLOT_MAX;
-      if(!canMove) lose("没牌可拿了");
+      const d=await rpc("get_state",{p_token:token});
+      applyAccount(d); enterGame(); return;
+    }catch(e){
+      token=""; localStorage.removeItem("yang_token");
     }
   }
-
-  function lose(reason){
-    over = true; stopTimer(); sBad();
-    var btns = [];
-    if(!revived && holding.length===0 && slot.length>=3){
-      btns.push({ label:"复活：移出 3 张", primary:true, fn:function(){
-        revived = true; over = false;
-        holding = slot.splice(0,3);
-        startTimer(); hideOverlay(); render();
-      }});
-    }
-    btns.push({ label:"重新挑战本关", primary:btns.length===0, fn:function(){ newGame(level); } });
-    if(level===2) btns.push({ label:"回第一关", fn:function(){ newGame(1); } });
-    showOverlay("😭", reason + "！",
-      "还剩 " + remaining() + " 张牌没清掉，用时 " + fmt(elapsed()) + "。<br>" +
-      (level===2 ? "别灰心，羊了个羊第二关本来就不是给人过的。" : "差一点点，再来一局！"),
-      btns);
-  }
-
-  function pickTile(tile, el){
-    if(locked || over || tile.removed || isCovered(tile)) return;
-    startTimer();
-    snapshot();
-    moves++;
-    // fly animation
-    locked = true;
-    var r = el.getBoundingClientRect();
-    var slotRect = slotEl.getBoundingClientRect();
-    var fly = document.createElement("div");
-    fly.className = "fly";
-    fly.textContent = TYPES[tile.type];
-    fly.style.left = r.left + "px"; fly.style.top = r.top + "px";
-    fly.style.width = r.width + "px"; fly.style.height = r.height + "px";
-    fly.style.fontSize = (r.width*0.62) + "px";
-    document.body.appendChild(fly);
-    tile.removed = true;
-    render();
-    var targetX = slotRect.left + slotRect.width * (Math.min(slot.length,6)+0.5)/7;
-    var targetY = slotRect.top + slotRect.height/2;
-    requestAnimationFrame(function(){
-      var dx = targetX - (r.left + r.width/2);
-      var dy = targetY - (r.top + r.height/2);
-      fly.style.transform = "translate(" + dx + "px," + dy + "px) scale(.82)";
-      fly.style.opacity = "0.9";
-    });
-    sPick();
-    setTimeout(function(){
-      fly.remove();
-      locked = false;
-      insertIntoSlot(tile.type);
-      afterSlotChange();
-    }, 240);
-  }
-
-  /* ---------- tools ---------- */
-  document.getElementById("toolOut").addEventListener("click", function(){
-    if(locked || over || tools.out<=0 || holding.length>0 || slot.length===0) return;
-    snapshot();
-    tools.out--;
-    holding = slot.splice(0, Math.min(3, slot.length));
-    beep(520,.12,"triangle",.1);
-    render();
-  });
-  document.getElementById("toolUndo").addEventListener("click", function(){
-    if(locked || tools.undo<=0 || history.length===0) return;
-    tools.undo--;
-    var s = JSON.parse(history.pop());
-    tiles.forEach(function(t){
-      t.removed = s.removed.indexOf(t.id) !== -1;
-      t.type = s.types[t.id];
-    });
-    slot = s.slot; holding = s.holding; moves = s.moves;
-    over = false; hideOverlay();
-    beep(440,.12,"triangle",.1);
-    render();
-  });
-  document.getElementById("toolShuffle").addEventListener("click", function(){
-    if(locked || over || tools.shuffle<=0) return;
-    snapshot();
-    tools.shuffle--;
-    var alive = tiles.filter(function(t){return !t.removed;});
-    var types = shuffleArr(alive.map(function(t){return t.type;}));
-    alive.forEach(function(t,i){ t.type = types[i]; });
-    beep(880,.1,"triangle",.1); beep(660,.12,"triangle",.1,.09);
-    render();
-  });
-  document.getElementById("toolRestart").addEventListener("click", function(){ newGame(level); });
-  document.getElementById("lv1").addEventListener("click", function(){ if(level!==1) newGame(1); });
-  document.getElementById("lv2").addEventListener("click", function(){ if(level!==2) newGame(2); });
-  document.getElementById("soundBtn").addEventListener("click", function(){
-    soundOn = !soundOn;
-    this.textContent = soundOn ? "🔊" : "🔇";
-    if(soundOn) sPick();
-  });
-
-  /* ---------- overlay ---------- */
-  function showOverlay(emoji, title, html, btns){
-    document.getElementById("ovEmoji").textContent = emoji;
-    document.getElementById("ovTitle").textContent = title;
-    document.getElementById("ovText").innerHTML = html;
-    var box = document.getElementById("ovBtns");
-    box.innerHTML = "";
-    btns.forEach(function(b){
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = b.primary ? "big-btn" : "ghost-btn";
-      btn.textContent = b.label;
-      btn.addEventListener("click", b.fn);
-      box.appendChild(btn);
-    });
-    overlay.classList.add("show");
-  }
-  function hideOverlay(){ overlay.classList.remove("show"); }
-
-  function renderWins(){
-    var parts = [];
-    if(wins[1]) parts.push("第一关通关 ×" + wins[1]);
-    if(wins[2]) parts.push("第二关通关 ×" + wins[2] + " 👑");
-    winsEl.textContent = parts.join("　");
-  }
-
-  /* ---------- render ---------- */
-  function render(popType){
-    var rows = +boardEl.dataset.rows || 18;
-    boardEl.innerHTML = "";
-    tiles.forEach(function(tile){
-      if(tile.removed) return;
-      var covered = isCovered(tile);
-      // covered tiles are scenery, not controls — render as plain divs
-      var el = document.createElement(covered ? "div" : "button");
-      if(!covered) el.type = "button";
-      el.className = "tile " + (covered ? "covered" : "free");
-      el.style.left = (tile.x/14*100) + "%";
-      el.style.top = (tile.y/rows*100) + "%";
-      el.style.height = (2/rows*100) + "%";
-      el.style.zIndex = tile.layer*10 + tile.y;
-      if(covered) el.setAttribute("aria-hidden", "true");
-      else el.setAttribute("aria-label", TYPES[tile.type]);
-      var face = document.createElement("span");
-      face.className = "face";
-      face.textContent = TYPES[tile.type];
-      el.appendChild(face);
-      (function(t, e){
-        e.addEventListener("click", function(){ pickTile(t, e); });
-      })(tile, el);
-      boardEl.appendChild(el);
-    });
-
-    // slot
-    slotEl.innerHTML = "";
-    for(var i=0;i<SLOT_MAX;i++){
-      var cell = document.createElement("div");
-      cell.className = "slot" + (slot.length>=SLOT_MAX-1 && i===SLOT_MAX-1 ? " danger" : "");
-      if(i < slot.length){
-        var st = document.createElement("div");
-        st.className = "stile" + (popType !== undefined && slot[i]===popType ? " pop" : "");
-        st.textContent = TYPES[slot[i]];
-        cell.appendChild(st);
-      }
-      slotEl.appendChild(cell);
-    }
-
-    // holding
-    holdingEl.classList.toggle("show", holding.length>0);
-    hslotsEl.innerHTML = "";
-    holding.forEach(function(type, idx){
-      var h = document.createElement("button");
-      h.type = "button";
-      h.className = "htile";
-      h.textContent = TYPES[type];
-      h.setAttribute("aria-label", "把" + TYPES[type] + "放回槽位");
-      h.addEventListener("click", function(){
-        if(locked || over || slot.length>=SLOT_MAX) return;
-        snapshot();
-        holding.splice(idx,1);
-        insertIntoSlot(type);
-        sPick();
-        afterSlotChange();
-      });
-      hslotsEl.appendChild(h);
-    });
-
-    remainEl.textContent = remaining();
-
-    // tools state
-    var outBtn = document.getElementById("toolOut");
-    var undoBtn = document.getElementById("toolUndo");
-    var shBtn = document.getElementById("toolShuffle");
-    document.getElementById("badgeOut").textContent = tools.out;
-    document.getElementById("badgeUndo").textContent = tools.undo;
-    document.getElementById("badgeShuffle").textContent = tools.shuffle;
-    outBtn.disabled = tools.out<=0 || holding.length>0 || slot.length===0 || over;
-    undoBtn.disabled = tools.undo<=0 || history.length===0;
-    shBtn.disabled = tools.shuffle<=0 || over;
-  }
-
-  newGame(1);
 })();
 </script>
 </body>
